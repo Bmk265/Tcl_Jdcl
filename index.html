@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#f8fafc">
+<meta name="theme-color" content="#e0f2fe">
 <title>Thermocables</title>
 
 <link rel="manifest" href="manifest.json">
@@ -17,18 +17,18 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
 
 :root {
-  --bg-app: #f8fafc;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f1f5f9;
+  --bg-app: #e6f4fe;
+  --bg-surface: #f7fcff;
+  --bg-subtle: #dbeefe;
   --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-  --border-light: #e2e8f0;
-  --border-subtle: #f1f5f9;
-  --accent-primary: #2563eb;
-  --accent-primary-hover: #1d4ed8;
-  --accent-soft: #eff6ff;
-  --accent-border: #bfdbfe;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --border-light: #bae6fd;
+  --border-subtle: #e0f2fe;
+  --accent-primary: #0284c7;
+  --accent-primary-hover: #0369a1;
+  --accent-soft: #e0f2fe;
+  --accent-border: #7dd3fc;
   --success-bg: #ecfdf5;
   --success-text: #047857;
   --success-border: #a7f3d0;
@@ -45,8 +45,8 @@
   --radius-lg: 20px;
   --radius-xl: 24px;
   --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-sm: 0 4px 14px -2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
-  --shadow-md: 0 12px 28px -8px rgba(15, 23, 42, 0.09), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 4px 14px -2px rgba(2, 132, 199, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 12px 28px -8px rgba(2, 132, 199, 0.12), 0 4px 10px -4px rgba(15, 23, 42, 0.05);
   --shadow-lg: 0 22px 45px -12px rgba(15, 23, 42, 0.16);
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -72,8 +72,9 @@ body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background-color: var(--bg-app);
   background-image:
-    radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.045) 0px, transparent 52%),
-    radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.04) 0px, transparent 48%);
+    radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.22) 0px, transparent 52%),
+    radial-gradient(at 100% 0%, rgba(125, 211, 252, 0.24) 0px, transparent 48%),
+    radial-gradient(at 50% 100%, rgba(186, 230, 253, 0.35) 0px, transparent 60%);
   color: var(--text-primary);
   min-height: 100vh;
   min-height: 100dvh;
@@ -87,11 +88,21 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* --- CONTINUOUS SNOWFALL OVERLAY --- */
+#snowfallCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9990;
+}
+
 /* --- GLOBAL LOADER --- */
 #globalLoader {
   position: fixed;
   inset: 0;
-  background-color: #f8fafc;
+  background-color: #e6f4fe;
   z-index: 999999;
   display: flex;
   flex-direction: column;
@@ -211,8 +222,8 @@ body {
   height: 100vh;
   height: 100dvh;
   background:
-    radial-gradient(circle at 50% 15%, rgba(37, 99, 235, 0.08), transparent 55%),
-    #f1f5f9;
+    radial-gradient(circle at 50% 15%, rgba(56, 189, 248, 0.25), transparent 55%),
+    #e0f2fe;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -291,7 +302,7 @@ body {
 .login-input:focus, .login-select:focus {
   border-color: var(--accent-primary);
   background: var(--bg-surface);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.14);
 }
 .auth-grid-2 {
   display: grid;
@@ -307,18 +318,18 @@ body {
   border-radius: var(--radius-md);
   border: none;
   margin-top: 6px;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
   color: #ffffff;
   font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
   transition: transform 0.2s var(--ease-spring), box-shadow 0.2s var(--ease-smooth);
 }
 .login-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.32);
+  box-shadow: 0 10px 22px rgba(2, 132, 199, 0.32);
 }
 .login-btn:active {
   transform: scale(0.985);
@@ -362,7 +373,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: 18px 22px;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(240, 249, 255, 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border-light);
@@ -376,10 +387,48 @@ body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 15% 0%, rgba(37, 99, 235, 0.06), transparent 45%),
-    radial-gradient(circle at 85% 100%, rgba(14, 165, 233, 0.05), transparent 45%);
+    radial-gradient(circle at 15% 0%, rgba(2, 132, 199, 0.1), transparent 45%),
+    radial-gradient(circle at 85% 100%, rgba(56, 189, 248, 0.12), transparent 45%);
   pointer-events: none;
 }
+
+/* --- TOP RIGHT SANTA SLEIGH ILLUSTRATION --- */
+.santa-sleigh-corner {
+  position: absolute;
+  top: 4px;
+  right: 10px;
+  width: 118px;
+  height: 58px;
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.14));
+  animation: sleighGlide 4s ease-in-out infinite;
+}
+.santa-sleigh-corner svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+@keyframes sleighGlide {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-3px) rotate(1.5deg); }
+}
+@media (max-width: 460px) {
+  .topbar {
+    justify-content: flex-start;
+    padding-right: 112px;
+  }
+  .santa-sleigh-corner {
+    width: 98px;
+    height: 48px;
+    right: 6px;
+    top: 6px;
+  }
+}
+
 .brand {
   position: relative;
   z-index: 1;
@@ -392,7 +441,7 @@ body {
   height: 44px;
   flex-shrink: 0;
   border-radius: 13px;
-  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -413,7 +462,7 @@ body {
   font-size: 1.38rem;
   letter-spacing: -0.025em;
   line-height: 1.1;
-  background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+  background: linear-gradient(135deg, #0f172a 0%, #0284c7 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -421,7 +470,7 @@ body {
 
 /* --- UNIQUE PROFILE HUB VIEW --- */
 .profile-hero {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #1e3a8a 100%);
+  background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 60%, #0284c7 100%);
   border-radius: var(--radius-xl);
   padding: 22px;
   color: #ffffff;
@@ -440,14 +489,14 @@ body {
   right: -15%;
   width: 240px;
   height: 240px;
-  background: radial-gradient(circle, rgba(59, 130, 246, 0.28) 0%, transparent 65%);
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.35) 0%, transparent 65%);
   pointer-events: none;
 }
 .profile-badge-avatar {
   width: 56px;
   height: 56px;
   border-radius: 18px;
-  background: linear-gradient(135deg, #2563eb 0%, #38bdf8 100%);
+  background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
   color: #ffffff;
   font-size: 1.25rem;
   font-weight: 800;
@@ -814,7 +863,7 @@ body {
 }
 .maint-remark-input:focus {
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
 }
 .maint-remark-readonly {
   font-size: 0.78rem;
@@ -827,17 +876,17 @@ body {
   padding: 12px 16px;
   border-radius: var(--radius-md);
   border: none;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
   color: #ffffff;
   font-size: 0.88rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.22);
   transition: transform 0.18s var(--ease-smooth), box-shadow 0.18s ease;
 }
 .maint-save-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.3);
 }
 
 /* Maintenance Block Overlay / Card for Active Modules */
@@ -952,7 +1001,7 @@ body {
 
 /* --- PROMO BANNER --- */
 .promo-banner {
-  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%);
+  background: linear-gradient(135deg, #0f172a 0%, #0369a1 55%, #0284c7 100%);
   color: #ffffff;
   padding: 20px 22px;
   border-radius: var(--radius-lg);
@@ -1088,7 +1137,7 @@ body {
 .report-form-group textarea:focus {
   border-color: var(--accent-primary);
   background: var(--bg-surface);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.14);
 }
 .file-upload-box {
   position: relative;
@@ -1097,7 +1146,7 @@ body {
   gap: 10px;
   padding: 12px 14px;
   border-radius: var(--radius-md);
-  border: 1.5px dashed #cbd5e1;
+  border: 1.5px dashed #7dd3fc;
   background: var(--bg-app);
   cursor: pointer;
   transition: border-color 0.2s ease, background-color 0.2s ease;
@@ -1116,17 +1165,17 @@ body {
   padding: 12px 18px;
   border-radius: var(--radius-md);
   border: none;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
   color: #ffffff;
   font-size: 0.88rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.24);
   transition: transform 0.18s var(--ease-smooth), box-shadow 0.18s ease;
 }
 .btn-send:hover {
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.32);
+  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.32);
 }
 .admin-banner-item {
   display: flex;
@@ -1141,7 +1190,7 @@ body {
   transition: border-color 0.18s ease;
 }
 .admin-banner-item:hover {
-  border-color: #cbd5e1;
+  border-color: #7dd3fc;
 }
 .admin-banner-thumb {
   width: 46px;
@@ -1220,7 +1269,7 @@ body {
 
 /* --- HOME DASHBOARD --- */
 .dashboard-hero {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #172554 100%);
+  background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 65%, #0369a1 100%);
   border-radius: var(--radius-xl);
   padding: 24px;
   color: #ffffff;
@@ -1228,7 +1277,7 @@ body {
   position: relative;
   overflow: hidden;
   box-shadow: var(--shadow-md);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 .dashboard-hero::before {
   content: '';
@@ -1237,13 +1286,13 @@ body {
   right: -15%;
   width: 260px;
   height: 260px;
-  background: radial-gradient(circle, rgba(59, 130, 246, 0.28) 0%, transparent 65%);
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.34) 0%, transparent 65%);
   pointer-events: none;
 }
 .dash-greeting {
   font-size: 0.76rem;
   font-weight: 600;
-  color: #94a3b8;
+  color: #bae6fd;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   margin-bottom: 4px;
@@ -1257,7 +1306,7 @@ body {
 }
 .dash-date {
   font-size: 0.84rem;
-  color: #cbd5e1;
+  color: #e0f2fe;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -1293,7 +1342,7 @@ body {
 .k-card:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-sm);
-  border-color: #cbd5e1;
+  border-color: #7dd3fc;
   border-left-color: var(--accent-primary);
 }
 .k-card:active {
@@ -1307,7 +1356,7 @@ body {
   height: 42px;
   border-radius: var(--radius-md);
   background: var(--bg-app);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-light);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1336,7 +1385,7 @@ body {
   text-overflow: ellipsis;
 }
 .k-arrow {
-  color: #94a3b8;
+  color: #64748b;
   font-size: 1.25rem;
   font-weight: 600;
   flex-shrink: 0;
@@ -1443,7 +1492,7 @@ body {
 }
 .modal-body .formula-box {
   background: var(--bg-app);
-  border: 1px dashed #cbd5e1;
+  border: 1px dashed #7dd3fc;
   padding: 12px 14px;
   border-radius: var(--radius-md);
   font-family: 'JetBrains Mono', monospace;
@@ -1513,10 +1562,10 @@ body {
 .field input:focus, .field select:focus {
   border-color: var(--accent-primary);
   background: var(--bg-surface);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.14);
 }
 .field select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23475569' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 14px center;
   padding-right: 38px;
@@ -1543,12 +1592,12 @@ body {
 }
 .btn-search {
   color: #ffffff;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.22);
 }
 .btn-search:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.28);
 }
 .btn-reset {
   background: var(--bg-subtle);
@@ -1667,7 +1716,7 @@ body {
 }
 .card:hover {
   box-shadow: var(--shadow-md);
-  border-color: #cbd5e1;
+  border-color: #7dd3fc;
 }
 .card-head {
   display: flex;
@@ -1727,7 +1776,7 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-muted);
-  background: #fafbfc;
+  background: #f0f9ff;
   border-right: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
@@ -1848,7 +1897,7 @@ body {
   transition: background-color 0.14s ease;
 }
 .bom-row:hover {
-  background: #fafbfc;
+  background: #f0f9ff;
 }
 .bom-row:last-child {
   border-bottom: none;
@@ -1873,7 +1922,7 @@ body {
   font-family: 'JetBrains Mono', monospace;
   font-weight: 700;
   color: var(--accent-primary);
-  background: #fafcff;
+  background: #f0f9ff;
 }
 
 .plan-input {
@@ -1892,7 +1941,7 @@ body {
 }
 .plan-input:focus {
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.14);
 }
 
 /* --- QC CALCULATOR & TAB TRANSITIONS --- */
@@ -1936,9 +1985,9 @@ body {
   transform: translateY(-1px);
 }
 .qc-tab-btn.active {
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.26);
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.26);
   transform: scale(1.01);
 }
 
@@ -1969,9 +2018,9 @@ body {
   color: var(--text-primary);
 }
 .cr-mode-btn.active {
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
   color: #ffffff;
-  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24);
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.24);
 }
 .cr-subpanel {
   display: none;
@@ -2047,7 +2096,7 @@ body {
 .input-group input:focus, .input-group select:focus {
   border-color: var(--accent-primary);
   background: var(--bg-surface);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.14);
 }
 
 .result-section {
@@ -2116,7 +2165,7 @@ body {
 }
 
 .btn-print {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
   color: #ffffff;
   border: none;
   padding: 13px 18px;
@@ -2143,7 +2192,7 @@ body {
 
 /* --- GATE PASS --- */
 .gp-hero {
-  background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+  background: linear-gradient(135deg, #0369a1 0%, #0f172a 100%);
   border-radius: var(--radius-lg);
   padding: 20px 22px;
   margin-bottom: 18px;
@@ -2162,7 +2211,7 @@ body {
   right: -15%;
   width: 240px;
   height: 240px;
-  background: radial-gradient(circle, rgba(96, 165, 250, 0.24) 0%, transparent 65%);
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.3) 0%, transparent 65%);
   pointer-events: none;
 }
 .gp-hero-icon {
@@ -2190,7 +2239,7 @@ body {
 }
 .gp-hero p {
   font-size: 0.78rem;
-  color: #cbd5e1;
+  color: #e0f2fe;
   font-weight: 500;
 }
 
@@ -2259,7 +2308,7 @@ body {
 .gp-field input:focus {
   border-color: var(--accent-primary);
   background: var(--bg-surface);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.14);
 }
 .gp-field input.gp-invalid {
   border-color: #ef4444;
@@ -2287,7 +2336,7 @@ body {
 .gp-time-picker:focus-within {
   border-color: var(--accent-primary);
   background: var(--bg-surface);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.14);
 }
 .gp-time-picker select {
   flex: 1;
@@ -2312,7 +2361,7 @@ body {
   background: var(--accent-soft);
 }
 .gp-time-picker select#gpAmPm {
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
   color: #ffffff;
   font-family: 'Inter', sans-serif;
   font-weight: 700;
@@ -2381,19 +2430,19 @@ body {
   padding: 14px 18px;
   border: none;
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, #0f172a 0%, #1e40af 100%);
+  background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%);
   color: #ffffff;
   font-size: 0.94rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 6px 18px rgba(30, 64, 175, 0.25);
+  box-shadow: 0 6px 18px rgba(3, 105, 161, 0.25);
   letter-spacing: 0.01em;
   margin-top: 2px;
   transition: transform 0.18s var(--ease-smooth), box-shadow 0.18s ease;
 }
 .gp-generate-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(30, 64, 175, 0.34);
+  box-shadow: 0 8px 24px rgba(3, 105, 161, 0.34);
 }
 .gp-generate-btn:active {
   transform: scale(0.99);
@@ -2405,7 +2454,7 @@ body {
   bottom: 0;
   left: 0;
   width: 100%;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(240, 249, 255, 0.94);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid var(--border-light);
@@ -2413,7 +2462,7 @@ body {
   justify-content: space-around;
   padding-bottom: env(safe-area-inset-bottom);
   z-index: 1000;
-  box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 -4px 20px rgba(2, 132, 199, 0.08);
 }
 .nav-item {
   flex: 1;
@@ -2567,7 +2616,7 @@ body {
   font-family: 'JetBrains Mono', monospace;
   font-weight: 800;
   color: var(--accent-primary);
-  background: #fafcff;
+  background: #f0f9ff;
 }
 .drum-total-foot {
   display: flex;
@@ -2611,9 +2660,9 @@ body {
 
 @media print {
   @page { margin: 10mm; size: A4 portrait; }
-  html, body { width: 100% !important; margin: 0 !important; padding: 0 !important; background: #fff !important; color: #000 !important; font-size: 12px; }
+  html, body { width: 100% !important; margin: 0 !important; padding: 0 !important; background: #fff !important; background-image: none !important; color: #000 !important; font-size: 12px; }
   .app { max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; display: block !important; }
-  .topbar, .tabs-wrapper, .qc-tabs-wrapper, .input-group, .search-panel, .result-bar, .btn-print, .admin-panel, .no-print, .bottom-nav, .dashboard-hero, .stats-grid, .module-grid, .k-feed, .tip-banner, .modal-overlay, .section-title, .app-footer, .gp-hero, .gp-form-card, .promo-banner, .maint-card, .maintenance-notice-card, #globalLoader { display: none !important; }
+  .topbar, .tabs-wrapper, .qc-tabs-wrapper, .input-group, .search-panel, .result-bar, .btn-print, .admin-panel, .no-print, .bottom-nav, .dashboard-hero, .stats-grid, .module-grid, .k-feed, .tip-banner, .modal-overlay, .section-title, .app-footer, .gp-hero, .gp-form-card, .promo-banner, .maint-card, .maintenance-notice-card, #globalLoader, #snowfallCanvas, .santa-sleigh-corner { display: none !important; }
   .print-header, .print-inputs-section, .print-footer { display: block !important; }
   .view-section { display: none !important; }
   .card, .qc-card { display: none !important; border: none !important; box-shadow: none !important; }
@@ -2697,14 +2746,15 @@ body {
     border: 1px solid var(--border-light);
     border-bottom: none;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    box-shadow: 0 -6px 28px rgba(15, 23, 42, 0.06);
+    box-shadow: 0 -6px 28px rgba(2, 132, 199, 0.08);
   }
   .nav-item { padding: 12px 4px 10px; font-size: 0.7rem; gap: 5px; }
   .nav-item svg { width: 21px; height: 21px; }
 }
 @media (max-width: 380px) {
   .app { padding: 12px; }
-  .topbar { padding: 15px 16px; }
+  .topbar { padding: 15px 98px 15px 14px; }
+  .santa-sleigh-corner { width: 88px; height: 44px; right: 4px; top: 8px; }
   .brand-logo { width: 40px; height: 40px; }
   .brand-title { font-size: 1.2rem; }
   .bottom-nav .nav-item { font-size: 0.56rem; gap: 3px; padding: 8px 2px; }
@@ -2780,6 +2830,9 @@ body.has-offline-banner .app { padding-top: 48px; }
 </style>
 </head>
 <body>
+
+<!-- Continuous Snowfall Canvas Overlay -->
+<canvas id="snowfallCanvas" aria-hidden="true"></canvas>
 
 <!-- Global Loading Animation -->
 <div id="globalLoader">
@@ -2894,6 +2947,126 @@ body.has-offline-banner .app { padding-top: 48px; }
         </svg>
       </div>
       <div class="brand-title" id="headerTitle">Thermocables</div>
+    </div>
+
+    <!-- Top-Right Santa Sleigh & Reindeer with Gifts -->
+    <div class="santa-sleigh-corner" aria-hidden="true" title="Season's Greetings">
+      <svg viewBox="0 0 210 96" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="sleighRed" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ef4444"/>
+            <stop offset="100%" stop-color="#b91c1c"/>
+          </linearGradient>
+          <linearGradient id="runnerGold" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#f59e0b"/>
+            <stop offset="50%" stop-color="#fde047"/>
+            <stop offset="100%" stop-color="#d97706"/>
+          </linearGradient>
+          <linearGradient id="giftGreen" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#22c55e"/>
+            <stop offset="100%" stop-color="#15803d"/>
+          </linearGradient>
+          <linearGradient id="giftBlue" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#0284c7"/>
+          </linearGradient>
+          <linearGradient id="giftPurple" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#a855f7"/>
+            <stop offset="100%" stop-color="#7e22ce"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Twinkling stars & snow sparkles -->
+        <circle cx="14" cy="18" r="2.2" fill="#ffffff" opacity="0.95"/>
+        <circle cx="96" cy="12" r="2" fill="#fde047" opacity="0.9"/>
+        <circle cx="195" cy="14" r="2.4" fill="#ffffff" opacity="0.95"/>
+        <path d="M128 16 L130 21 L135 23 L130 25 L128 30 L126 25 L121 23 L126 21 Z" fill="#fef08a"/>
+
+        <!-- Reins connecting Reindeer & Sleigh -->
+        <path d="M98 48 Q128 58 158 45" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M98 52 Q128 62 156 49" fill="none" stroke="#d97706" stroke-width="1.2" stroke-linecap="round"/>
+
+        <!-- Reindeer (Pulling toward right) -->
+        <g transform="translate(142, 22)">
+          <!-- Legs -->
+          <path d="M16 42 L10 56" stroke="#78350f" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M22 42 L20 57" stroke="#92400e" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M35 41 L42 54" stroke="#78350f" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M39 40 L48 51" stroke="#92400e" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- Tail -->
+          <path d="M12 31 Q6 27 9 23 Q14 26 14 31" fill="#fef3c7"/>
+          <!-- Body & Neck -->
+          <ellipse cx="26" cy="34" rx="15" ry="9" fill="#92400e"/>
+          <path d="M35 30 L41 16 L49 18 L43 34 Z" fill="#92400e"/>
+          <!-- Red Collar & Bell -->
+          <path d="M35 26 L44 28" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="42" cy="30" r="2.4" fill="#facc15"/>
+          <!-- Head & Snout -->
+          <ellipse cx="47" cy="16" rx="8.5" ry="6" fill="#a16207"/>
+          <!-- Antlers -->
+          <path d="M43 11 L40 2 M40 6 L36 5 M42 5 L45 2" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>
+          <path d="M47 11 L49 2 M48 6 L53 5" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>
+          <!-- Eye & Glowing Red Nose -->
+          <circle cx="47" cy="14.5" r="1.4" fill="#0f172a"/>
+          <circle cx="55.5" cy="16.5" r="3" fill="#ef4444"/>
+          <circle cx="54.7" cy="15.7" r="0.9" fill="#ffffff"/>
+        </g>
+
+        <!-- Gift Boxes Stacked in Back of Sleigh -->
+        <!-- Gift 1 (Green box + Gold ribbon) -->
+        <g transform="translate(16, 30)">
+          <rect x="0" y="0" width="18" height="18" rx="2.5" fill="url(#giftGreen)" stroke="#14532d" stroke-width="0.8"/>
+          <rect x="7.5" y="0" width="3" height="18" fill="#facc15"/>
+          <rect x="0" y="7.5" width="18" height="3" fill="#facc15"/>
+          <path d="M9 0 C5 -4 3 0 9 0 C15 0 13 -4 9 0" fill="none" stroke="#facc15" stroke-width="1.6"/>
+        </g>
+        <!-- Gift 2 (Blue box + Red ribbon) -->
+        <g transform="translate(31, 24)">
+          <rect x="0" y="0" width="17" height="22" rx="2.5" fill="url(#giftBlue)" stroke="#075985" stroke-width="0.8"/>
+          <rect x="7" y="0" width="3" height="22" fill="#ef4444"/>
+          <rect x="0" y="9" width="17" height="3" fill="#ef4444"/>
+          <path d="M8.5 0 C4.5 -4 2.5 0 8.5 0 C14.5 0 12.5 -4 8.5 0" fill="none" stroke="#ef4444" stroke-width="1.6"/>
+        </g>
+        <!-- Gift 3 (Purple box + White ribbon) -->
+        <g transform="translate(22, 16)">
+          <rect x="0" y="0" width="14" height="14" rx="2" fill="url(#giftPurple)" stroke="#581c87" stroke-width="0.8"/>
+          <rect x="5.8" y="0" width="2.4" height="14" fill="#ffffff"/>
+          <rect x="0" y="5.8" width="14" height="2.4" fill="#ffffff"/>
+        </g>
+
+        <!-- Santa Claus Sitting & Waving -->
+        <g transform="translate(52, 14)">
+          <!-- Santa Torso -->
+          <path d="M6 34 C6 22 28 22 28 34 Z" fill="#dc2626"/>
+          <rect x="15" y="24" width="4" height="10" fill="#ffffff"/>
+          <!-- Waving Arm -->
+          <path d="M25 26 Q34 19 37 14" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="38" cy="13" r="3.2" fill="#ffffff"/>
+          <!-- Face -->
+          <circle cx="17" cy="16" r="7.5" fill="#fed7aa"/>
+          <!-- Eyes -->
+          <circle cx="15" cy="14.5" r="1.1" fill="#0f172a"/>
+          <circle cx="20" cy="14.5" r="1.1" fill="#0f172a"/>
+          <!-- Fluffy White Beard & Mustache -->
+          <path d="M9 17 Q17 28 25 17 Q21 20 17 18 Q13 20 9 17 Z" fill="#ffffff"/>
+          <!-- Santa Hat -->
+          <path d="M9 12 Q16 1 26 9 L23 13 L10 13 Z" fill="#dc2626"/>
+          <rect x="8.5" y="10.5" width="16.5" height="3.8" rx="2" fill="#ffffff"/>
+          <circle cx="27" cy="9" r="2.8" fill="#ffffff"/>
+        </g>
+
+        <!-- Santa's Sleigh Body -->
+        <path d="M12 43 L48 43 Q56 43 60 50 L88 50 Q98 50 100 42 Q105 42 103 54 Q99 68 82 68 L26 68 Q12 68 10 52 Z"
+              fill="url(#sleighRed)" stroke="#991b1b" stroke-width="1.2"/>
+        <!-- Gold Trim on Sleigh Rim -->
+        <path d="M12 43 L48 43 Q56 43 60 50 L88 50 Q98 50 100 42"
+              fill="none" stroke="#fde047" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- Sleigh Struts & Curved Gold Runner -->
+        <line x1="30" y1="68" x2="28" y2="78" stroke="#d97706" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="74" y1="68" x2="76" y2="78" stroke="#d97706" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M8 76 Q14 81 24 80 L88 80 Q106 80 110 68 Q111 64 107 64 Q104 64 104 68"
+              fill="none" stroke="url(#runnerGold)" stroke-width="3.4" stroke-linecap="round"/>
+      </svg>
     </div>
   </div>
 
@@ -3647,6 +3820,84 @@ body.has-offline-banner .app { padding-top: 48px; }
 <script>
 (function(){
 "use strict";
+
+/* --- CONTINUOUS SNOWFALL ENGINE --- */
+(function initSnowfall() {
+  const canvas = document.getElementById('snowfallCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  let width = 0;
+  let height = 0;
+  let flakes = [];
+  let animId = null;
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const targetCount = Math.min(85, Math.max(38, Math.floor((width * height) / 14500)));
+    while (flakes.length < targetCount) {
+      flakes.push(createFlake(true));
+    }
+    if (flakes.length > targetCount) {
+      flakes.length = targetCount;
+    }
+  }
+
+  function createFlake(randomY) {
+    const r = Math.random() * 3.1 + 1.4;
+    return {
+      x: Math.random() * (width || window.innerWidth),
+      y: randomY ? Math.random() * (height || window.innerHeight) : -10,
+      r: r,
+      vy: 0.45 + (r / 4.5) * 1.15,
+      vx: (Math.random() - 0.5) * 0.45,
+      phase: Math.random() * Math.PI * 2,
+      swayAmp: 0.25 + Math.random() * 0.55,
+      swayFreq: 0.012 + Math.random() * 0.018,
+      alpha: 0.55 + Math.random() * 0.4
+    };
+  }
+
+  function step() {
+    ctx.clearRect(0, 0, width, height);
+    ctx.save();
+    ctx.shadowColor = 'rgba(2, 132, 199, 0.35)';
+    ctx.shadowBlur = 4;
+
+    for (let i = 0; i < flakes.length; i++) {
+      const f = flakes[i];
+      f.phase += f.swayFreq;
+      f.x += f.vx + Math.sin(f.phase) * f.swayAmp;
+      f.y += f.vy;
+
+      if (f.y > height + 8) {
+        flakes[i] = createFlake(false);
+        continue;
+      }
+      if (f.x > width + 8) f.x = -8;
+      else if (f.x < -8) f.x = width + 8;
+
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha.toFixed(2)})`;
+      ctx.fill();
+    }
+
+    ctx.restore();
+    animId = requestAnimationFrame(step);
+  }
+
+  window.addEventListener('resize', resize, { passive: true });
+  resize();
+  if (!animId) step();
+})();
 
 function hideGlobalLoader() {
   const loader = document.getElementById('globalLoader');
@@ -4504,7 +4755,7 @@ function setSyncState(state) {
 
   const configs = {
     offline:  { text: '⚠️  Offline — showing cached data', bg: '#f59e0b', persist: true },
-    syncing:  { text: '🔄  Refreshing latest data…',       bg: '#2563eb', persist: true },
+    syncing:  { text: '🔄  Refreshing latest data…',       bg: '#0284c7', persist: true },
     synced:   { text: '✓  Data up to date',                bg: '#10b981', persist: false },
     partial:  { text: '⚠️  Some data could not be refreshed', bg: '#f59e0b', persist: false },
     error:    { text: '✗  Failed to refresh data',         bg: '#ef4444', persist: false }
@@ -4808,1323 +5059,1429 @@ function showBanner(activeBanners) {
   const container = document.getElementById('promoBanner');
   const b = activeBanners[CURRENT_BANNER_IDX];
   const hasTitle = Boolean(b.text && b.text.trim());
+  const hasImage = Boolean(b.img);
 
-  const titleHtml = hasTitle ? `<div class="promo-banner-content">${esc(b.text.trim())}</div>` : '';
-  const linkBadgeHtml = b.link ? `<div class="promo-banner-link-badge" title="Open Link">↗</div>` : '';
-  const dotsHtml = activeBanners.length > 1
-    ? `<div class="promo-banner-dots">${activeBanners.map((_, idx) => `<span class="promo-banner-dot ${idx === CURRENT_BANNER_IDX ? 'active' : ''}"></span>`).join('')}</div>`
-    : '';
-
-  if (b.img) {
-    container.style.background = `url('${b.img}') center/cover no-repeat`;
-    container.innerHTML = `
-      ${hasTitle ? '<div class="promo-banner-overlay"></div>' : ''}
-      ${linkBadgeHtml}
-      ${titleHtml}
-      ${dotsHtml}
-    `;
+  if (hasImage) {
+    container.style.backgroundImage = `url('${b.img}')`;
   } else {
-    container.style.background = `linear-gradient(135deg, #0f172a 0%, #1e40af 60%, #2563eb 100%)`;
-    container.innerHTML = `
-      ${linkBadgeHtml}
-      ${titleHtml}
-      ${dotsHtml}
-    `;
+    container.style.backgroundImage = '';
   }
-  container.setAttribute('data-link', b.link || '');
+
+  let html = '';
+  if (hasTitle) {
+    html += `<div class="promo-banner-overlay"></div>`;
+    html += `<div class="promo-banner-content">${esc(b.text.trim())}</div>`;
+  }
+
+  if (b.link) {
+    html += `<div class="promo-banner-link-badge" title="Opens link">↗</div>`;
+  }
+
+  if (activeBanners.length > 1) {
+    const dots = activeBanners.map((_, i) =>
+      `<span class="promo-banner-dot ${i === CURRENT_BANNER_IDX ? 'active' : ''}"></span>`
+    ).join('');
+    html += `<div class="promo-banner-dots">${dots}</div>`;
+  }
+
+  container.innerHTML = html;
+  container.dataset.link = b.link || '';
 }
 
 window.handleBannerClick = function(event) {
-  const container = document.getElementById('promoBanner');
-  const link = container.getAttribute('data-link');
+  const link = document.getElementById('promoBanner').dataset.link;
   if (link) {
     window.open(link, '_blank');
   }
 };
 
-function renderAdminBanners() {
-  const list = document.getElementById('adminBannerList');
-  if (!list) return;
-  if (BANNERS.length === 0) {
-    list.innerHTML = '<div style="font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 12px;">No banners published yet.</div>';
-    return;
-  }
-  list.innerHTML = BANNERS.map((b, i) => `
-    <div class="admin-banner-item">
-      ${b.img ? `<img src="${b.img}" class="admin-banner-thumb">` : `<div class="admin-banner-thumb" style="display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:#64748b; background:linear-gradient(135deg,#e2e8f0,#cbd5e1);">TEXT</div>`}
-      <div style="flex: 1; min-width: 0; padding: 0 12px;">
-        <div style="font-weight: 700; color: ${b.text ? '#0f172a' : '#64748b'}; font-style: ${b.text ? 'normal' : 'italic'}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${b.text ? esc(b.text) : 'Image-only banner'}</div>
-        <div style="font-size: 0.7rem; font-weight: 600; color: ${b.active ? '#059669' : '#94a3b8'}; margin-top: 2px;">${b.active ? '● Active' : '○ Hidden'}</div>
-      </div>
-      <div style="display: flex; gap: 6px;">
-        <button onclick="toggleBanner(${i})" style="background: ${b.active ? '#10b981' : '#cbd5e1'}; color: white; border: none; padding: 6px 10px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer;">${b.active ? 'ON' : 'OFF'}</button>
-        <button onclick="deleteBanner(${i})" style="background: #fee2e2; color: #dc2626; border: none; padding: 6px 10px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer;">Del</button>
-      </div>
-    </div>
-  `).join('');
-}
-
-window.addBanner = function() {
-  const text = document.getElementById('setBannerText').value.trim();
-  const link = document.getElementById('setBannerLink').value.trim();
-  const fileInput = document.getElementById('setBannerFile');
-  const hasFile = fileInput.files && fileInput.files[0];
-
-  if (!text && !hasFile) {
-    alert("Please enter a banner title or upload an image.");
-    return;
-  }
-
-  if (hasFile) {
-    const file = fileInput.files[0];
+function compressImageFile(file) {
+  return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = function(e) {
+    reader.onerror = () => reject(new Error('Failed to read image file'));
+    reader.onload = () => {
       const img = new Image();
-      img.onload = function() {
+      img.onerror = () => reject(new Error('Invalid image file'));
+      img.onload = () => {
+        const maxW = 1080;
+        const scale = img.width > maxW ? (maxW / img.width) : 1;
         const canvas = document.createElement('canvas');
-        const MAX_WIDTH = 900;
-        const MAX_HEIGHT = 400;
-        let width = img.width;
-        let height = img.height;
-
-        if (width > height) {
-          if (width > MAX_WIDTH) {
-            height *= MAX_WIDTH / width;
-            width = MAX_WIDTH;
-          }
-        } else {
-          if (height > MAX_HEIGHT) {
-            width *= MAX_HEIGHT / height;
-            height = MAX_HEIGHT;
-          }
-        }
-        canvas.width = width;
-        canvas.height = height;
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
         const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
-
-        BANNERS.push({ text, img: dataUrl, link, active: true });
-        saveAndRefreshBanners();
-        fileInput.value = '';
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.8));
       };
-      img.src = e.target.result;
+      img.src = reader.result;
     };
     reader.readAsDataURL(file);
-  } else {
-    BANNERS.push({ text, img: '', link, active: true });
-    saveAndRefreshBanners();
-  }
-};
+  });
+}
 
-function saveAndRefreshBanners() {
+window.addBanner = async function() {
+  if (!isAdminUser()) {
+    alert('Only Admin can publish banners.');
+    return;
+  }
+  const textEl = document.getElementById('setBannerText');
+  const fileEl = document.getElementById('setBannerFile');
+  const linkEl = document.getElementById('setBannerLink');
+
+  const text = textEl.value.trim();
+  const file = fileEl.files && fileEl.files[0];
+  let link = linkEl.value.trim();
+
+  if (!text && !file) {
+    alert('Please enter a banner title or select an image.');
+    return;
+  }
+  if (link && !link.startsWith('http://') && !link.startsWith('https://')) {
+    link = 'https://' + link;
+  }
+
+  let imgDataUrl = '';
+  if (file) {
+    try {
+      imgDataUrl = await compressImageFile(file);
+    } catch (e) {
+      alert('Unable to process the selected image.');
+      return;
+    }
+  }
+
+  BANNERS.push({ id: Date.now(), text, img: imgDataUrl, link, active: true });
   try {
     localStorage.setItem('tc_banners', JSON.stringify(BANNERS));
-  } catch(e) {
-    alert("Storage limit exceeded. Please delete some banners or upload a smaller image.");
+  } catch (e) {
+    BANNERS.pop();
+    alert('Storage full: please remove older banners or use a smaller image.');
     return;
   }
-  document.getElementById('setBannerText').value = '';
-  document.getElementById('setBannerLink').value = '';
+
+  textEl.value = '';
+  fileEl.value = '';
+  linkEl.value = '';
   renderAdminBanners();
   loadBanners();
-}
-
-window.deleteBanner = function(i) {
-  if (!confirm("Delete this banner?")) return;
-  BANNERS.splice(i, 1);
-  saveAndRefreshBanners();
 };
 
-window.toggleBanner = function(i) {
-  BANNERS[i].active = !BANNERS[i].active;
-  saveAndRefreshBanners();
+window.toggleBanner = function(id) {
+  if (!isAdminUser()) return;
+  const b = BANNERS.find(x => x.id === id);
+  if (b) {
+    b.active = !b.active;
+    localStorage.setItem('tc_banners', JSON.stringify(BANNERS));
+    renderAdminBanners();
+    loadBanners();
+  }
 };
 
-/* --- SHARED CSV HELPERS --- */
-function normalizeHeader(h){ return String(h||'').toLowerCase().replace(/[\s_\-\/\.]+/g,''); }
-function findHeader(headers, ...candidates){ for(const c of candidates){ const found = headers.find(h => normalizeHeader(h) === normalizeHeader(c)); if(found) return found; } return null; }
-function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function formatQty(n) { if(n === null || n === undefined || isNaN(n)) return '—'; return Number(n).toFixed(4).replace(/\.?0+$/, '') || '0'; }
-function formatScientific(num) { if (num === 0) return '0'; const e = Math.floor(Math.log10(Math.abs(num))); const m = num / Math.pow(10, e); return `${m.toFixed(2)}&times; 10<sup>${e}</sup>`; }
+window.deleteBanner = function(id) {
+  if (!isAdminUser()) return;
+  BANNERS = BANNERS.filter(x => x.id !== id);
+  localStorage.setItem('tc_banners', JSON.stringify(BANNERS));
+  renderAdminBanners();
+  loadBanners();
+};
 
-/* --- JOB DATA (OFFLINE-AWARE) --- */
-async function loadJobDataFromCSV() {
-  try {
-    const response = await fetch('data.csv', { cache: 'no-store' });
-    if (!response.ok) throw new Error('HTTP ' + response.status);
-    const text = await response.text();
-    return new Promise((resolve) => {
-      Papa.parse(text, {
-        header: true,
-        skipEmptyLines: true,
-        complete: (results) => {
-          processJobCSVData(results.data);
-          resolve(true);
-        }
-      });
-    });
-  } catch (e) {
-    console.warn('[offline] data.csv unavailable — using cached version if present');
-    return false;
-  }
-}
-
-function processJobCSVData(rows) {
-  const headers = Object.keys(rows[0] || {});
-  const soItemKey = findHeader(headers, 'SO-ITEM', 'SOITEM', 'INDEX'), opKey = findHeader(headers, 'OPERATION DETAIL', 'OPERATION');
-  if (!soItemKey || !opKey) return;
-  JOB_DATA = [];
-  rows.forEach((row, i) => {
-    const soItem = String(row[soItemKey] || '').trim(), op = String(row[opKey] || '').trim();
-    if (!soItem || !op) return;
-
-    const details = [];
-    const hCols = headers.filter(h => h.trim().toUpperCase().endsWith('H'));
-    hCols.forEach(hCol => {
-      const base = hCol.trim().toUpperCase().slice(0, -1);
-      const dCol = headers.find(h => h.trim().toUpperCase() === base + 'D');
-      const label = String(row[hCol] || '').trim();
-      if (dCol) {
-        const val = String(row[dCol] || '').trim();
-        if (label !== '' || val !== '') details.push([label || hCol, val || '—']);
-      } else if (label !== '') {
-        details.push([label, '—']);
-      }
-    });
-
-    JOB_DATA.push({
-      order: i,
-      soItem,
-      so: soItem.split('#')[0].trim(),
-      operation: op,
-      qty: row[findHeader(headers, 'QTY', 'QUANTITY')] || '',
-      customer: row[findHeader(headers, 'CUSTOMER')] || '',
-      size: row[findHeader(headers, 'SIZE')] || '',
-      currentOp: row[findHeader(headers, 'CURRENT OPERATION', 'CURRENTOP')] || '',
-      nextOp: row[findHeader(headers, 'NEXT OPERATION', 'NEXTOP')] || '',
-      details,
-      drum: row[findHeader(headers, 'DRUM')] || ''
-    });
-  });
-}
-function jobNumberOf(row){ return row.soItem ? row.soItem.split('#')[0].trim() : ''; }
-function buildJobIndex(){ const map = new Map(); JOB_DATA.forEach(r => { const j = jobNumberOf(r); if(!j) return; if(!map.has(j)) map.set(j, {opCount:0, ops:new Set()}); const rec = map.get(j); if(r.operation) rec.ops.add(r.operation); }); map.forEach(v => v.opCount = v.ops.size); return map; }
-function allJobNumbers(){ return Array.from(buildJobIndex().keys()).sort(); }
-
-/* --- JOB CARDS CONTROLLER (AUTO-SHOW) --- */
-const jobInput = document.getElementById('jobInput'), opSelect = document.getElementById('opSelect'), jobGrid = document.getElementById('jobGrid'), suggestBox = document.getElementById('suggestBox');
-let SUGGEST_INDEX = -1, SUGGEST_ITEMS = [];
-
-function renderSuggestions(term){
-  const matches = allJobNumbers().filter(j => j.toLowerCase().includes(term.toLowerCase())); const idx = buildJobIndex(); SUGGEST_INDEX = -1;
-  if(matches.length === 0){ SUGGEST_ITEMS = []; suggestBox.innerHTML = `<div class="suggest-empty">No jobs match</div>`; suggestBox.classList.add('open'); return; }
-  SUGGEST_ITEMS = matches; let html = `<div class="suggest-hint">${matches.length} jobs found</div>`;
-  matches.forEach((j, i) => {
-    const rec = idx.get(j) || {opCount:0};
-    html += `<div class="suggest-item" data-job="${esc(j)}" data-idx="${i}"><span>${esc(j)}</span><span class="meta">${rec.opCount} ops</span></div>`;
-  });
-  suggestBox.innerHTML = html; suggestBox.classList.add('open');
-}
-function closeSuggestions(){ suggestBox.classList.remove('open'); SUGGEST_INDEX = -1; }
-
-function findExactJob(term){
-  const t = String(term || '').trim().toLowerCase();
-  if(!t) return null;
-  for(const k of buildJobIndex().keys()){ if(k.toLowerCase() === t) return k; }
-  return null;
-}
-
-function refreshOpSelect(jobArg, autoSelectFirst){
-  const job = (jobArg === undefined ? jobInput.value : jobArg).trim();
-  opSelect.innerHTML = '';
-  if(!job){ opSelect.innerHTML = '<option value="">— Select Job First —</option>'; opSelect.disabled = true; return; }
-  const jn = job.toLowerCase(); const seen = new Set(); const list = [];
-  JOB_DATA.forEach(r => { if(jobNumberOf(r).toLowerCase() === jn && !seen.has(r.operation)){ seen.add(r.operation); list.push(r.operation); } });
-  if(list.length === 0){ opSelect.innerHTML = '<option value="">— No Operations —</option>'; opSelect.disabled = true; return; }
-  const ph = document.createElement('option'); ph.value = ''; ph.textContent = '— Select Op —'; opSelect.appendChild(ph);
-  list.forEach(op => { const o = document.createElement('option'); o.value = op; o.textContent = op; opSelect.appendChild(o); });
-  opSelect.disabled = false;
-  if(list.length === 1 || autoSelectFirst) opSelect.value = list[0];
-}
-
-function pickSuggestion(jobNo){
-  jobInput.value = jobNo;
-  closeSuggestions();
-  refreshOpSelect(jobNo, true);
-  if(opSelect.value) renderJobResults();
-}
-
-jobInput.addEventListener('input', () => {
-  const term = jobInput.value.trim();
-  const exact = findExactJob(term);
-  if(exact){
-    closeSuggestions();
-    refreshOpSelect(exact, true);
-    if(opSelect.value) renderJobResults();
-  } else {
-    renderSuggestions(term);
-    refreshOpSelect(term, false);
-    document.getElementById('jobResultTitle').textContent = 'Enter details above';
-    document.getElementById('jobResultCount').textContent = '0 records';
-    jobGrid.innerHTML = '<div class="empty"><div class="icon">🔎</div><p>Start typing a <b>job number</b> above.</p></div>';
-  }
-});
-jobInput.addEventListener('focus', () => { renderSuggestions(jobInput.value.trim()); });
-jobInput.addEventListener('keydown', (e) => {
-  if(e.key !== 'Enter') return;
-  e.preventDefault();
-  const first = suggestBox.querySelector('.suggest-item');
-  if(suggestBox.classList.contains('open') && first) pickSuggestion(first.dataset.job);
-  else if(opSelect.value) renderJobResults();
-  closeSuggestions();
-});
-suggestBox.addEventListener('mousedown', e => { const item = e.target.closest('.suggest-item'); if(item) pickSuggestion(item.dataset.job); });
-opSelect.addEventListener('change', () => { if(opSelect.value) renderJobResults(); });
-document.addEventListener('click', e => { if(!document.getElementById('jobField').contains(e.target)) closeSuggestions(); });
-
-function renderJobResults(){
-  const job = jobInput.value.trim(), op = opSelect.value;
-  if(!job || !op) return;
-  const matches = JOB_DATA.filter(r => jobNumberOf(r).toLowerCase() === job.toLowerCase() && r.operation === op);
-  document.getElementById('jobResultTitle').textContent = `${job} • ${op}`;
-  document.getElementById('jobResultCount').textContent = `${matches.length} records`;
-  if(matches.length === 0){
-    jobGrid.innerHTML = `<div class="empty"><div class="icon">📭</div><p>No records for <b>${esc(job)}</b> / <b>${esc(op)}</b></p></div>`;
+function renderAdminBanners() {
+  const list = document.getElementById('adminBannerList');
+  if (BANNERS.length === 0) {
+    list.innerHTML = '<div style="font-size:0.8rem; color:var(--text-muted); text-align:center;">No banners configured.</div>';
     return;
   }
-  let html = '';
-  matches.forEach(row => {
-    let specs = '';
-    specs += `<div class="spec accent"><div class="k">JOB NO</div><div class="v"><span class="chip-val">${esc(jobNumberOf(row))}</span></div></div>`;
-    specs += `<div class="spec"><div class="k">INDEX</div><div class="v">${esc(row.soItem)}</div></div>`;
-    specs += `<div class="spec"><div class="k">QTY</div><div class="v">${esc(row.qty||'—')}</div></div>`;
-    specs += `<div class="spec"><div class="k">CUSTOMER</div><div class="v">${esc(row.customer||'—')}</div></div>`;
-    specs += `<div class="spec"><div class="k">SIZE</div><div class="v">${esc(row.size||'—')}</div></div>`;
-    specs += `<div class="spec"><div class="k">CURR OP</div><div class="v">${esc(row.currentOp||'—')}</div></div>`;
-    specs += `<div class="spec"><div class="k">NEXT OP</div><div class="v">${esc(row.nextOp||'—')}</div></div>`;
-    (row.details||[]).forEach(([k,v])=>{ specs += `<div class="spec"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`; });
-
-    html += `<div class="card printable-card">
-      <div class="card-head"><h3><span class="bullet"></span>${esc(row.soItem)}</h3><span class="op-tag">${esc(row.operation)}</span></div>
-      <div class="specs">${specs}</div>
-      <div class="card-foot"><span>🏷️ ${esc(row.so)}</span><span class="drum">🥁 ${esc(row.drum||'—')}</span></div>
-    </div>`;
-  });
-  jobGrid.innerHTML = html;
+  list.innerHTML = BANNERS.map(b => {
+    const label = b.text ? esc(b.text) : (b.img ? 'Image Banner' : 'Untitled Banner');
+    const thumb = b.img ? `<img src="${b.img}" alt="" class="admin-banner-thumb">` : '';
+    return `
+      <div class="admin-banner-item">
+        <div style="display:flex; align-items:center; gap:10px; flex:1; overflow:hidden; margin-right:10px;">
+          ${thumb}
+          <div style="overflow:hidden;">
+            <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${label}</div>
+            ${b.link ? `<div style="font-size:0.7rem; color:var(--accent-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(b.link)}</div>` : ''}
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; flex-shrink:0;">
+          <button onclick="toggleBanner(${b.id})" style="padding:4px 8px; border-radius:6px; border:1px solid var(--border-light); background:${b.active ? 'var(--success-bg)' : 'var(--bg-subtle)'}; color:${b.active ? 'var(--success-text)' : 'var(--text-muted)'}; font-size:0.7rem; font-weight:700; cursor:pointer;">${b.active ? 'ON' : 'OFF'}</button>
+          <button onclick="deleteBanner(${b.id})" style="padding:4px 8px; border-radius:6px; border:none; background:var(--danger-bg); color:var(--danger-text); font-size:0.7rem; font-weight:700; cursor:pointer;">Del</button>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
-document.getElementById('searchBtn').addEventListener('click', renderJobResults);
-document.getElementById('resetBtn').addEventListener('click', () => {
-  jobInput.value = '';
-  opSelect.innerHTML = '<option value="">— Select Job First —</option>';
-  opSelect.disabled = true;
-  jobGrid.innerHTML = '<div class="empty"><div class="icon">🔎</div><p>Start typing a <b>job number</b> above.</p></div>';
-  document.getElementById('jobResultTitle').textContent = 'Enter details above';
-  document.getElementById('jobResultCount').textContent = '0 records';
-});
+function getCsvUrl(fileName) {
+  const url = new URL(fileName, window.location.href);
+  url.searchParams.set('v', Date.now());
+  return url.toString();
+}
 
-/* --- BOM DATA (OFFLINE-AWARE) --- */
-let CURRENT_BOM_LINES = [];
-let LAST_BOM_ITEM = null;
-
-async function loadBomDataFromCSV() {
+/* --- JOB CARD LOGIC --- */
+async function loadJobDataFromCSV() {
   try {
-    const response = await fetch('bom.csv', { cache: 'no-store' });
+    const response = await fetch(getCsvUrl('ref.csv'), { cache: 'no-store' });
     if (!response.ok) throw new Error('HTTP ' + response.status);
-    const text = await response.text();
-    return new Promise((resolve) => {
-      Papa.parse(text, {
-        header: false,
-        skipEmptyLines: false,
-        complete: function (results) {
-          const allRows = results.data;
-          if (!allRows || allRows.length < 2) return resolve(false);
-
-          function rowHasHeader(row) {
-            if (!row || !row.length) return false;
-            return row.some(cell => {
-              const n = normalizeHeader(cell);
-              return n === 'soitemno' || n === 'soitem';
-            });
-          }
-
-          let headerRowIndex = 0;
-          if (!rowHasHeader(allRows[0]) && rowHasHeader(allRows[1])) {
-            headerRowIndex = 1;
-          }
-
-          const headerRow = allRows[headerRowIndex].map(h => String(h || '').trim());
-          const dataRows = allRows
-            .slice(headerRowIndex + 1)
-            .filter(r => r.some(c => String(c || '').trim() !== ''));
-
-          const rows = dataRows.map(r => {
-            const obj = {};
-            headerRow.forEach((h, i) => { obj[h] = r[i] !== undefined ? r[i] : ''; });
-            return obj;
-          }).filter(o => Object.values(o).some(v => String(v || '').trim() !== ''));
-
-          processBomCSVData(rows);
-          resolve(true);
-        }
-      });
+    const csvText = await response.text();
+    Papa.parse(csvText, {
+      header: true,
+      skipEmptyLines: true,
+      complete: function(results) {
+        JOB_DATA = results.data.map(row => {
+          const cleanRow = {};
+          for (let key in row) cleanRow[key.trim()] = (row[key] || "").trim();
+          return cleanRow;
+        });
+        console.log('Job Cards loaded:', JOB_DATA.length);
+      }
     });
-  } catch (e) {
-    console.warn('[offline] bom.csv unavailable — using cached version if present');
+    return true;
+  } catch (err) {
+    console.warn('Error loading ref.csv:', err);
     return false;
   }
 }
 
-function processBomCSVData(rows) {
-  if(!rows || !rows.length) return;
-  const headers = Object.keys(rows[0] || {});
+const jobInput = document.getElementById("jobInput");
+const suggestBox = document.getElementById("suggestBox");
+const opSelect = document.getElementById("opSelect");
+const jobGrid = document.getElementById("jobGrid");
+const jobResultTitle = document.getElementById("jobResultTitle");
+const jobResultCount = document.getElementById("jobResultCount");
 
-  const soItemKey = findHeader(headers, 'SO/ITEM NO', 'SOITEMNO', 'SO ITEM NO', 'SO-ITEM', 'SOITEM');
-  const operationKey = findHeader(headers, 'OPERATION JDM', 'OPERATIONJDM', 'OPERATION');
-  const groupKey = findHeader(headers, 'GROUP');
-  const opnKey = findHeader(headers, 'OPN CODE', 'OPNCODE', 'OPN');
-  const materialCodeKey = findHeader(headers, 'MATERIAL CODE', 'MATERIALCODE');
-  const materialDiscKey = findHeader(headers, 'MATERIAL DISC', 'MATERIALDISC', 'MATERIAL');
-  const bomPerKmKey = findHeader(headers, 'BOM/KM - JDM', 'BOMKMJDM', 'BOM/KM', 'BOM/KM-JDM');
-  const customerKey = findHeader(headers, 'CUSTOMER JDM', 'CUSTOMERJDM');
-  const sizeKey = findHeader(headers, 'SIZE');
-  const colourKey = findHeader(headers, 'COLOUR', 'COLOR');
-  const planQtyKey = findHeader(headers, 'PLAN/PRD QTY', 'PLANPRDQTY');
-
-  if (!soItemKey) { console.warn('BOM CSV missing SO/ITEM NO header'); return; }
-
-  const grouped = new Map();
-
-  rows.forEach(row => {
-    const rawSoItem = String(row[soItemKey] || '').trim();
-    const soItemRaw = cleanSoItem(rawSoItem);
-    if(!soItemRaw) return;
-
-    if(!grouped.has(soItemRaw)){
-      grouped.set(soItemRaw, {
-        soItem: soItemRaw,
-        customer: String(row[customerKey] || '').trim(),
-        size: String(row[sizeKey] || '').trim(),
-        defaultPlanQty: parseFloat(row[planQtyKey]) || 0,
-        colour: String(row[colourKey] || '').trim(),
-        lines: [],
-        operationJDMToOpnCode: new Map()
-      });
+function norm(s){ return String(s==null?"":s).trim().toLowerCase(); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function isZeroOrEmpty(v){
+  const s = String(v==null?"":v).trim();
+  if(!s || s === "-" || s === "—" || s === "0") return true;
+  if(!isNaN(s) && parseFloat(s) === 0) return true;
+  return false;
+}
+function jobRowMatches(row, q){
+  if(!q) return false;
+  const f = norm(row["Job_no"]);
+  if(!f) return false;
+  if(f === q) return true;
+  if(f.startsWith(q)) return true;
+  const stripped = f.replace(/^0+/, "");
+  const qStripped = q.replace(/^0+/, "");
+  if(stripped === qStripped || stripped.startsWith(qStripped)) return true;
+  if(f.includes("-")){ const parts = f.split("-"); if(parts.some(p => p === q || p.startsWith(q))) return true; }
+  return f.includes(q);
+}
+function getUniqueJobs(q){
+  const seen = new Map();
+  for(const row of JOB_DATA){
+    const val = String(row["Job_no"]||"").trim();
+    if(!val) continue;
+    if(!q || jobRowMatches(row, q)){
+      if(!seen.has(val)) seen.set(val, { value: val, count: 0 });
+      seen.get(val).count++;
     }
-
-    const rec = grouped.get(soItemRaw);
-    const matCode = String(row[materialCodeKey] || '').trim();
-    const matDisc = String(row[materialDiscKey] || '').trim();
-    const rowGroup = String(row[groupKey] || '').trim() || 'OTHER';
-    const opnCode = String(row[opnKey] || '').trim();
-    const opJDM = String(row[operationKey] || '').trim();
-    const bomPerKm = parseFloat(row[bomPerKmKey]) || 0;
-
-    if(opJDM && opnCode && !rec.operationJDMToOpnCode.has(opJDM)){
-      rec.operationJDMToOpnCode.set(opJDM, opnCode);
+  }
+  const arr = [...seen.values()];
+  if(q) arr.sort((a,b)=>{
+    const an = norm(a.value), bn = norm(b.value);
+    const aExact = an === q ? 0 : an.startsWith(q) ? 1 : 2;
+    const bExact = bn === q ? 0 : bn.startsWith(q) ? 1 : 2;
+    return aExact - bExact || an.localeCompare(bn, undefined, {numeric:true});
+  });
+  return arr.slice(0, 60);
+}
+function showJobSuggestions(){
+  const q = norm(jobInput.value);
+  const items = getUniqueJobs(q);
+  if(!items.length){
+    suggestBox.innerHTML = `<div class="suggest-empty">No matching jobs</div>`;
+    suggestBox.classList.add("open");
+    return;
+  }
+  const header = q ? `<div class="suggest-hint">Matching Jobs (${items.length})</div>` : `<div class="suggest-hint">Available Jobs</div>`;
+  suggestBox.innerHTML = header + items.map(it=> `<div class="suggest-item" data-val="${esc(it.value)}"><span>${esc(it.value)}</span><span class="meta">${it.count} ops</span></div>` ).join("");
+  suggestBox.classList.add("open");
+}
+function populateOperations(jobVal){
+  const ops = new Set();
+  for(const row of JOB_DATA){
+    if(norm(row["Job_no"]) === norm(jobVal)){
+      const op = String(row["OPERATION"]||"").trim();
+      if(op) ops.add(op);
     }
+  }
+  if(!ops.size){
+    opSelect.innerHTML = `<option value="">— No Operations —</option>`;
+    opSelect.disabled = true;
+    return;
+  }
+  let allowedOps = [...ops];
+  if (CURRENT_ROLE === 'Outer') allowedOps = allowedOps.filter(op => norm(op).includes('sheathing') || norm(op).includes('outer'));
+  else if (CURRENT_ROLE === 'Insulation') allowedOps = allowedOps.filter(op => norm(op).includes('insulation'));
 
-    if(!matCode && !matDisc) return;
+  if (!allowedOps.length) {
+    opSelect.innerHTML = `<option value="">— No Permitted Operations —</option>`;
+    opSelect.disabled = true;
+    return;
+  }
+  opSelect.disabled = false;
+  if(allowedOps.length === 1){
+    opSelect.innerHTML = `<option value="${esc(allowedOps[0])}">${esc(allowedOps[0])}</option>`;
+    opSelect.value = allowedOps[0];
+    renderJobResults();
+  }else{
+    opSelect.innerHTML = `<option value="">— Select Operation (${allowedOps.length}) —</option>` + allowedOps.map(op => `<option value="${esc(op)}">${esc(op)}</option>`).join("");
+  }
+}
 
-    rec.lines.push({
-      group: rowGroup,
-      opnCode,
-      operationJDM: opJDM,
-      matCode,
-      matDisc: matDisc || matCode,
-      bomPerKm
+const JOB_FIELD_ORDER = [
+  { key: "Job_no", label: "Job No", accent: true },
+  { key: "OPERATION", label: "Operation" },
+  { key: "Cable Description", label: "Cable Description" },
+  { key: "Drum Length (Mtrs)", label: "Drum Length", chip: true },
+  { key: "Plan Qty (Mtrs)", label: "Plan Qty", chip: true },
+  { key: "No. of Lengths", label: "No. of Lengths", chip: true },
+  { key: "Conductor Material & Class", label: "Conductor" },
+  { key: "Diameter / Dimensions (mm)", label: "Dimensions" },
+  { key: "Lay Direction", label: "Lay Direction" },
+  { key: "Lay Length", label: "Lay Length" },
+  { key: "Insulation Material & Colour", label: "Insulation" },
+  { key: "Core Identification", label: "Core ID" },
+  { key: "Nominal Thickness (mm)", label: "Nom Thickness", chip: true },
+  { key: "Min. Thickness (mm)", label: "Min Thickness", chip: true },
+  { key: "Nominal Diameter (mm)", label: "Nom Diameter", chip: true },
+  { key: "Binder Tape & Overlap", label: "Binder Tape" },
+  { key: "Binder 2 & Overlap", label: "Binder 2" },
+  { key: "Screen Material & Dimensions", label: "Screen Mat." },
+  { key: "Wire Size / Tape Size", label: "Wire / Tape" },
+  { key: "No. of Wires", label: "No. of Wires", chip: true },
+  { key: "Coverage (%)", label: "Coverage %", chip: true },
+  { key: "Screen Resistance", label: "Screen Res." },
+  { key: "Drain Wire", label: "Drain Wire" },
+  { key: "RIP CORD", label: "Rip Cord" },
+  { key: "Inner Sheath Material & Colour", label: "Inner Sheath" },
+  { key: "Amouring Material & Dimensions", label: "Armouring" },
+  { key: "Outer Sheath Material & Colour", label: "Outer Sheath" },
+  { key: "Printing Details", label: "Printing Details" },
+  { key: "Drum Size", label: "Drum Size" }
+];
+
+function buildJobCard(row){
+  const specRows = [];
+  for(const f of JOB_FIELD_ORDER){
+    const raw = row[f.key];
+    if(isZeroOrEmpty(raw)) continue;
+    const valHtml = f.chip ? `<span class="chip-val">${esc(raw)}</span>` : esc(raw);
+    specRows.push(`<div class="spec${f.accent?" accent":""}"><div class="k">${esc(f.label)}</div><div class="v">${valHtml}</div></div>`);
+  }
+  const jobNo = !isZeroOrEmpty(row["Job_no"]) ? row["Job_no"] : "—";
+  const op = !isZeroOrEmpty(row["OPERATION"]) ? row["OPERATION"] : "";
+  const drum = !isZeroOrEmpty(row["Drum Size"]) ? row["Drum Size"] : "";
+  const plan = !isZeroOrEmpty(row["Plan Qty (Mtrs)"]) ? row["Plan Qty (Mtrs)"] : "";
+  return `<article class="card printable-card">
+    <div class="card-head">
+      <h3><span class="bullet"></span>${esc(jobNo)}</h3>
+      ${op ? `<span class="op-tag">${esc(op)}</span>` : ""}
+    </div>
+    <div class="specs">${specRows.join("")}</div>
+    ${(drum || plan) ? `<div class="card-foot">${drum ? `<span class="drum">🛢️ ${esc(drum)}</span>` : "<span></span>"}${plan ? `<span>Plan: <b>${esc(plan)}</b></span>` : ""}</div>` : ""}
+  </article>`;
+}
+function renderJobResults(){
+  const jobVal = jobInput.value.trim();
+  const opVal = opSelect.value;
+  if(!jobVal){
+    jobResultTitle.textContent = "Enter details above";
+    jobResultCount.textContent = "0 records";
+    jobGrid.innerHTML = `<div class="empty"><div class="icon">🔎</div><p>Start typing a <b>job number</b> above.</p></div>`;
+    return;
+  }
+  if(!opVal){
+    jobResultTitle.textContent = `Job: ${jobVal}`;
+    jobResultCount.textContent = "Select op";
+    jobGrid.innerHTML = `<div class="empty"><div class="icon">⚙️</div><p>Select an <b>Operation</b> above.</p></div>`;
+    return;
+  }
+  const matches = JOB_DATA.filter(r => norm(r["Job_no"]) === norm(jobVal) && norm(r["OPERATION"]) === norm(opVal));
+  jobResultTitle.textContent = `${jobVal} • ${opVal}`;
+  jobResultCount.textContent = `${matches.length} ${matches.length===1?"card":"cards"}`;
+  if(!matches.length){
+    jobGrid.innerHTML = `<div class="empty"><div class="icon">📭</div><p>No records found.</p></div>`;
+    return;
+  }
+  jobGrid.innerHTML = matches.map(buildJobCard).join("");
+}
+
+jobInput.addEventListener("input", () => {
+  showJobSuggestions();
+  const exact = JOB_DATA.some(r => norm(r["Job_no"]) === norm(jobInput.value));
+  if(exact) populateOperations(jobInput.value.trim());
+  else {
+    opSelect.innerHTML = `<option value="">— Select Job First —</option>`;
+    opSelect.disabled = true;
+    renderJobResults();
+  }
+});
+jobInput.addEventListener("focus", showJobSuggestions);
+jobInput.addEventListener("keydown", e => {
+  if(e.key === "Enter"){
+    e.preventDefault();
+    suggestBox.classList.remove("open");
+    const items = getUniqueJobs(norm(jobInput.value));
+    if(items.length && norm(items[0].value) !== norm(jobInput.value)) jobInput.value = items[0].value;
+    populateOperations(jobInput.value.trim());
+    renderJobResults();
+  }
+});
+suggestBox.addEventListener("click", e => {
+  const item = e.target.closest(".suggest-item");
+  if(!item) return;
+  jobInput.value = item.dataset.val;
+  suggestBox.classList.remove("open");
+  populateOperations(item.dataset.val);
+});
+opSelect.addEventListener("change", renderJobResults);
+document.getElementById("searchBtn").addEventListener("click", () => { suggestBox.classList.remove("open"); renderJobResults(); });
+document.getElementById("resetBtn").addEventListener("click", () => {
+  jobInput.value = "";
+  opSelect.innerHTML = `<option value="">— Select Job First —</option>`;
+  opSelect.disabled = true;
+  suggestBox.classList.remove("open");
+  renderJobResults();
+  jobInput.focus();
+});
+
+
+/* --- BOM MODULE LOGIC --- */
+async function loadBomDataFromCSV() {
+  try {
+    const response = await fetch(getCsvUrl('bom.csv'), { cache: 'no-store' });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const csvText = await response.text();
+    Papa.parse(csvText, {
+      header: true,
+      skipEmptyLines: true,
+      complete: function(results) {
+        BOM_DATA = results.data.map(row => {
+          const cleanRow = {};
+          for (let key in row) cleanRow[key.trim()] = (row[key] || "").trim();
+          return cleanRow;
+        });
+        console.log('BOM loaded:', BOM_DATA.length);
+      }
     });
-  });
-
-  BOM_DATA = Array.from(grouped.values());
+    return true;
+  } catch (err) {
+    console.warn('Error loading bom.csv:', err);
+    return false;
+  }
 }
 
-function cleanSoItem(str){ return String(str||'').replace(/#/g, '').trim(); }
-function getAllBomKeys(){ return BOM_DATA.map(b => b.soItem).sort(); }
-function filterBomKeys(term){ const q = cleanSoItem(term).toLowerCase(); return q ? getAllBomKeys().filter(k => k.toLowerCase().includes(q)) : getAllBomKeys(); }
-function bomOpsForItem(soItem){ if(!soItem) return []; const item = BOM_DATA.find(b => b.soItem === soItem); if(!item) return []; const list = []; item.operationJDMToOpnCode.forEach((code, name) => list.push({ name, code })); list.sort(); return list; }
+const bomInput = document.getElementById("bomInput");
+const bomSuggestBox = document.getElementById("bomSuggestBox");
+const bomOpSelect = document.getElementById("bomOpSelect");
+const bomGrid = document.getElementById("bomGrid");
+const bomResultTitle = document.getElementById("bomResultTitle");
+const bomResultCount = document.getElementById("bomResultCount");
 
-function refreshBomOpSelect(){
-  const soItem = document.getElementById('bomInput').value.trim();
-  const bomOpSelect = document.getElementById('bomOpSelect');
-  bomOpSelect.innerHTML = '';
-  if(!soItem){ bomOpSelect.innerHTML = '<option value="">— Select SO-ITEM First —</option>'; bomOpSelect.disabled = true; return; }
-  const ops = bomOpsForItem(soItem);
-  if(ops.length === 0){ bomOpSelect.innerHTML = '<option value="">— No Operations —</option>'; bomOpSelect.disabled = true; return; }
-  const ph = document.createElement('option'); ph.value = ''; ph.textContent = '— All Operations —'; bomOpSelect.appendChild(ph);
-  ops.forEach(o => { const opt = document.createElement('option'); opt.value = o.name; opt.textContent = o.name; bomOpSelect.appendChild(opt); });
+function getUniqueBomJobs(q) {
+  const seen = new Map();
+  for (const row of BOM_DATA) {
+    const so = String(row["SO-ITEM"] || "").trim();
+    const idx = String(row["INDEX"] || "").trim();
+    const label = so || idx;
+    if (!label) continue;
+
+    const matches = !q || norm(so).includes(q) || norm(idx).includes(q);
+    if (matches) {
+      if (!seen.has(so)) {
+        seen.set(so, { so: so, idx: idx, count: 0 });
+      }
+      seen.get(so).count++;
+    }
+  }
+  const arr = [...seen.values()];
+  if (q) {
+    arr.sort((a, b) => {
+      const as = norm(a.so), bs = norm(b.so);
+      const aExact = as === q ? 0 : as.startsWith(q) ? 1 : 2;
+      const bExact = bs === q ? 0 : bs.startsWith(q) ? 1 : 2;
+      return aExact - bExact || as.localeCompare(bs, undefined, { numeric: true });
+    });
+  }
+  return arr.slice(0, 60);
+}
+
+function showBomSuggestions() {
+  const q = norm(bomInput.value);
+  const items = getUniqueBomJobs(q);
+  if (!items.length) {
+    bomSuggestBox.innerHTML = `<div class="suggest-empty">No matching SO-ITEM / INDEX</div>`;
+    bomSuggestBox.classList.add("open");
+    return;
+  }
+  const header = q ? `<div class="suggest-hint">Matching SO-ITEM (${items.length})</div>` : `<div class="suggest-hint">Available SO-ITEM</div>`;
+  bomSuggestBox.innerHTML = header + items.map(it =>
+    `<div class="suggest-item" data-val="${esc(it.so)}">
+      <span>${esc(it.so)} <small style="color:var(--text-muted);font-weight:500;">(${esc(it.idx)})</small></span>
+      <span class="meta">${it.count} items</span>
+    </div>`
+  ).join("");
+  bomSuggestBox.classList.add("open");
+}
+
+function populateBomOperations(soVal) {
+  const ops = new Set();
+  for (const row of BOM_DATA) {
+    if (norm(row["SO-ITEM"]) === norm(soVal) || norm(row["INDEX"]) === norm(soVal)) {
+      const op = String(row["Operation JDM"] || "").trim();
+      if (op) ops.add(op);
+    }
+  }
+  if (!ops.size) {
+    bomOpSelect.innerHTML = `<option value="">— No Operations —</option>`;
+    bomOpSelect.disabled = true;
+    return;
+  }
+  const allowedOps = [...ops];
   bomOpSelect.disabled = false;
-}
-
-/* --- BOM CONTROLLER (AUTO-SHOW) --- */
-const bomInput = document.getElementById('bomInput');
-const bomSuggestBox = document.getElementById('bomSuggestBox');
-let BOM_SUGGEST_INDEX = -1, BOM_SUGGEST_ITEMS = [];
-
-function renderBomSuggestions(term){
-  const matches = filterBomKeys(term); BOM_SUGGEST_INDEX = -1;
-  if(matches.length === 0){ BOM_SUGGEST_ITEMS = []; bomSuggestBox.innerHTML = `<div class="suggest-empty">No items match <b>“${esc(term)}”</b></div>`; bomSuggestBox.classList.add('open'); return; }
-  BOM_SUGGEST_ITEMS = matches; let html = `<div class="suggest-hint">${matches.length} items found</div>`;
-  matches.slice(0, 50).forEach((k, i) => {
-    const item = BOM_DATA.find(b => b.soItem === k);
-    const lineCount = item ? item.lines.length : 0;
-    html += `<div class="suggest-item" data-bom="${esc(k)}" data-idx="${i}"><span>${esc(k)}</span><span class="meta">${lineCount} lines</span></div>`;
-  });
-  bomSuggestBox.innerHTML = html; bomSuggestBox.classList.add('open');
-}
-function closeBomSuggestions(){ bomSuggestBox.classList.remove('open'); BOM_SUGGEST_INDEX = -1; }
-
-function findExactBomItem(term){
-  const t = cleanSoItem(term);
-  if(!t) return null;
-  const hit = BOM_DATA.find(b => b.soItem.toLowerCase() === t.toLowerCase());
-  return hit ? hit.soItem : null;
-}
-
-function pickBomSuggestion(soItem){
-  bomInput.value = soItem;
-  closeBomSuggestions();
-  refreshBomOpSelect();
+  if (allowedOps.length === 1) {
+    bomOpSelect.innerHTML = `<option value="${esc(allowedOps[0])}">${esc(allowedOps[0])}</option>`;
+    bomOpSelect.value = allowedOps[0];
+  } else {
+    bomOpSelect.innerHTML = `<option value="">— All Operations (${allowedOps.length}) —</option>` + allowedOps.map(op => `<option value="${esc(op)}">${esc(op)}</option>`).join("");
+  }
   renderBomResults();
 }
 
-bomInput.addEventListener('input', () => {
-  const term = bomInput.value.trim();
-  const exact = findExactBomItem(term);
-  if(exact){
-    closeBomSuggestions();
-    refreshBomOpSelect();
-    renderBomResults();
-  } else {
-    renderBomSuggestions(term);
-    refreshBomOpSelect();
-    document.getElementById('bomResultTitle').textContent = 'Enter details above';
-    document.getElementById('bomResultCount').textContent = '0 records';
-    document.getElementById('bomGrid').innerHTML = '<div class="empty"><div class="icon">📦</div><p>Start typing a <b>SO-ITEM</b> above.</p></div>';
+function formatQty(val, origStr) {
+  if (!isFinite(val)) return origStr;
+  let decs = 3;
+  if (origStr && origStr.includes('.')) {
+    decs = origStr.split('.')[1].trim().length;
+    if (decs > 5) decs = 5;
   }
-});
-bomInput.addEventListener('focus', () => { renderBomSuggestions(bomInput.value.trim()); });
-bomInput.addEventListener('keydown', (e) => {
-  if(e.key !== 'Enter') return;
-  e.preventDefault();
-  const first = bomSuggestBox.querySelector('.suggest-item');
-  if(bomSuggestBox.classList.contains('open') && first) pickBomSuggestion(first.dataset.bom);
-  else renderBomResults();
-  closeBomSuggestions();
-});
-bomSuggestBox.addEventListener('mousedown', e => { const item = e.target.closest('.suggest-item'); if(item) pickBomSuggestion(item.dataset.bom); });
-document.addEventListener('click', e => { if(!document.getElementById('bomField').contains(e.target)) closeBomSuggestions(); });
+  return Number(val.toFixed(decs)).toString();
+}
 
-function renderBomResults(){
-  const soItem = bomInput.value.trim(), selectedOpName = document.getElementById('bomOpSelect').value;
-  const item = BOM_DATA.find(b => b.soItem === soItem);
-  if(!item){
-    document.getElementById('bomResultTitle').textContent = 'Enter details above';
-    document.getElementById('bomResultCount').textContent = '0 records';
-    document.getElementById('bomGrid').innerHTML = `<div class="empty"><div class="icon">📦</div><p>No BOM found for <b>${esc(soItem)}</b></p></div>`;
+window.updateBomQty = function(val) {
+  const num = parseFloat(val);
+  USER_PLAN_QTY = (!isNaN(num) && num > 0) ? num : null;
+
+  const baseInput = document.getElementById('bomPlanInput');
+  const baseQty = parseFloat(baseInput ? baseInput.dataset.baseQty : 0);
+
+  document.querySelectorAll('.bom-calc-qty').forEach(el => {
+    const origQty = parseFloat(el.dataset.origQty);
+    const origStr = el.dataset.origStr;
+    if (USER_PLAN_QTY !== null && baseQty > 0 && !isNaN(origQty)) {
+      const scaled = (origQty / baseQty) * USER_PLAN_QTY;
+      el.textContent = formatQty(scaled, origStr);
+    } else {
+      el.textContent = origStr;
+    }
+  });
+};
+
+function renderBomResults() {
+  const soVal = bomInput.value.trim();
+  const opVal = bomOpSelect.value;
+
+  if (!soVal) {
+    bomResultTitle.textContent = "Enter details above";
+    bomResultCount.textContent = "0 records";
+    bomGrid.innerHTML = `<div class="empty"><div class="icon">📦</div><p>Start typing a <b>SO-ITEM</b> above.</p></div>`;
     return;
   }
 
-  if(LAST_BOM_ITEM !== soItem){ USER_PLAN_QTY = null; LAST_BOM_ITEM = soItem; }
+  let matches = BOM_DATA.filter(r => norm(r["SO-ITEM"]) === norm(soVal) || norm(r["INDEX"]) === norm(soVal));
+  if (opVal) {
+    matches = matches.filter(r => norm(r["Operation JDM"]) === norm(opVal));
+  }
 
-  const effectivePlanQty = (USER_PLAN_QTY !== null && !isNaN(USER_PLAN_QTY)) ? USER_PLAN_QTY : item.defaultPlanQty;
-  let lines = item.lines;
-  if(selectedOpName) lines = lines.filter(l => l.operationJDM === selectedOpName);
+  bomResultTitle.textContent = opVal ? `${soVal} • ${opVal}` : `${soVal} (All Operations)`;
+  bomResultCount.textContent = `${matches.length} ${matches.length === 1 ? "item" : "items"}`;
 
-  document.getElementById('bomResultTitle').textContent = soItem + (selectedOpName ? ` • ${selectedOpName}` : '');
-  document.getElementById('bomResultCount').textContent = `${lines.length} records`;
-
-  if(lines.length === 0){
-    document.getElementById('bomGrid').innerHTML = `<div class="empty"><div class="icon">📦</div><p>No BOM lines for this operation.</p></div>`;
-    CURRENT_BOM_LINES = [];
+  if (!matches.length) {
+    bomGrid.innerHTML = `<div class="empty"><div class="icon">📭</div><p>No BOM records found.</p></div>`;
     return;
   }
 
-  const groupMap = new Map();
-  lines.forEach(l => { const g = l.group || 'OTHER'; if(!groupMap.has(g)) groupMap.set(g, []); groupMap.get(g).push(l); });
+  const first = matches[0];
+  const soItem = first["SO-ITEM"] || "—";
+  const indexVal = first["INDEX"] || "—";
+  const cableDesc = first["Cable Description"] || "—";
+  const baseQtyStr = first["Plan Qty"] || "0";
+  const baseQtyNum = parseFloat(baseQtyStr) || 0;
+  const displayQty = USER_PLAN_QTY !== null ? USER_PLAN_QTY : baseQtyStr;
 
-  let html = `<div class="card printable-card">
-    <div class="card-head"><h3>${esc(item.soItem)}</h3><span class="op-tag">BOM</span></div>
-    <div class="qc-card-body">
-      <div class="result-section">
-        <div class="result-title-bar">PLAN/PRD QTY</div>
-        <div class="result-card primary" style="justify-content:center; padding:8px 12px;">
-          <input type="number" id="planQtyInput" class="plan-input" value="${esc(effectivePlanQty)}" step="any" placeholder="0">
-        </div>
-      </div>
-      <div class="bom-table">
-        <div class="bom-table-head"><div>Material Code</div><div>Material Description</div><div>Req Qty</div></div>`;
+  const grouped = new Map();
+  matches.forEach(r => {
+    const grp = r["Operation JDM"] || "GENERAL";
+    if (!grouped.has(grp)) grouped.set(grp, []);
+    grouped.get(grp).push(r);
+  });
 
-  CURRENT_BOM_LINES = [];
+  let rowsHtml = '';
+  grouped.forEach((items, opName) => {
+    if (!opVal) {
+      rowsHtml += `<div class="bom-group-header">${esc(opName)}</div>`;
+    }
+    items.forEach(item => {
+      const matCode = item["Material"] || "—";
+      const matDesc = item["Material description"] || "—";
+      const origQtyStr = item["Qty"] || "0";
+      const origQtyNum = parseFloat(origQtyStr);
 
-  groupMap.forEach((groupLines, groupName) => {
-    html += `<div class="bom-group-header">${esc(groupName)}</div>`;
-    groupLines.forEach((l, idx) => {
-      const calculatedQty = l.bomPerKm * (effectivePlanQty / 1000);
-      const rowId = `bom-qty-${groupName.replace(/\W/g, '')}-${idx}`;
-      CURRENT_BOM_LINES.push({ id: rowId, bomPerKm: l.bomPerKm });
-      html += `<div class="bom-row">
-        <div>${esc(l.matCode)}</div>
-        <div>${esc(l.matDisc)}</div>
-        <div id="${rowId}">${formatQty(calculatedQty)}</div>
+      let displayItemQty = origQtyStr;
+      if (USER_PLAN_QTY !== null && baseQtyNum > 0 && !isNaN(origQtyNum)) {
+        const scaled = (origQtyNum / baseQtyNum) * USER_PLAN_QTY;
+        displayItemQty = formatQty(scaled, origQtyStr);
+      }
+
+      rowsHtml += `<div class="bom-row">
+        <div>${esc(matCode)}</div>
+        <div>${esc(matDesc)}</div>
+        <div class="bom-calc-qty" data-orig-qty="${origQtyNum}" data-orig-str="${esc(origQtyStr)}">${esc(displayItemQty)}</div>
       </div>`;
     });
   });
 
-  html += `</div></div>
-    <div class="card-foot"><span>${esc(item.customer || '—')}</span><span class="drum">${esc(item.size || '—')}</span></div>
-  </div>`;
+  const html = `
+  <article class="card printable-card" style="grid-column: 1 / -1;">
+    <div class="card-head">
+      <h3><span class="bullet"></span>${esc(soItem)}</h3>
+      <span class="op-tag">${esc(indexVal)}</span>
+    </div>
 
-  document.getElementById('bomGrid').innerHTML = html;
+    <div class="specs" style="border-bottom: 1.5px solid var(--border-light);">
+      <div class="spec">
+        <div class="k">Cable Description</div>
+        <div class="v">${esc(cableDesc)}</div>
+      </div>
+      <div class="spec accent">
+        <div class="k">Plan Qty (Mtrs)</div>
+        <div class="v">
+          <input type="number" id="bomPlanInput" class="plan-input" value="${esc(displayQty)}" data-base-qty="${baseQtyNum}" oninput="updateBomQty(this.value)" placeholder="Enter Qty">
+        </div>
+      </div>
+    </div>
 
-  const planInput = document.getElementById('planQtyInput');
-  if(planInput){
-    planInput.addEventListener('input', () => {
-      const val = parseFloat(planInput.value);
-      USER_PLAN_QTY = isNaN(val) ? 0 : val;
-      CURRENT_BOM_LINES.forEach(itemLine => {
-        const el = document.getElementById(itemLine.id);
-        if(el) el.textContent = formatQty(itemLine.bomPerKm * (USER_PLAN_QTY / 1000));
-      });
-    });
-  }
+    <div style="padding: 14px;">
+      <div class="bom-table">
+        <div class="bom-table-head">
+          <div>Material Code</div>
+          <div>Material Description</div>
+          <div style="text-align: right;">Qty</div>
+        </div>
+        ${rowsHtml}
+      </div>
+    </div>
+  </article>`;
+
+  bomGrid.innerHTML = html;
 }
 
-document.getElementById('bomOpSelect').addEventListener('change', renderBomResults);
-document.getElementById('bomSearchBtn').addEventListener('click', renderBomResults);
-document.getElementById('bomResetBtn').addEventListener('click', () => {
-  USER_PLAN_QTY = null; LAST_BOM_ITEM = null; bomInput.value = '';
-  document.getElementById('bomOpSelect').innerHTML = '<option value="">— Select SO-ITEM First —</option>';
-  document.getElementById('bomOpSelect').disabled = true;
-  document.getElementById('bomGrid').innerHTML = '<div class="empty"><div class="icon">📦</div><p>Start typing a <b>SO-ITEM</b> above.</p></div>';
-  document.getElementById('bomResultTitle').textContent = 'Enter details above';
-  document.getElementById('bomResultCount').textContent = '0 records';
+bomInput.addEventListener("input", () => {
+  USER_PLAN_QTY = null;
+  showBomSuggestions();
+  const exact = BOM_DATA.some(r => norm(r["SO-ITEM"]) === norm(bomInput.value) || norm(r["INDEX"]) === norm(bomInput.value));
+  if (exact) {
+    populateBomOperations(bomInput.value.trim());
+  } else {
+    bomOpSelect.innerHTML = `<option value="">— Select SO-ITEM First —</option>`;
+    bomOpSelect.disabled = true;
+    renderBomResults();
+  }
+});
+bomInput.addEventListener("focus", showBomSuggestions);
+bomInput.addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    USER_PLAN_QTY = null;
+    bomSuggestBox.classList.remove("open");
+    const items = getUniqueBomJobs(norm(bomInput.value));
+    if (items.length && norm(items[0].so) !== norm(bomInput.value)) bomInput.value = items[0].so;
+    populateBomOperations(bomInput.value.trim());
+    renderBomResults();
+  }
+});
+bomSuggestBox.addEventListener("click", e => {
+  const item = e.target.closest(".suggest-item");
+  if (!item) return;
+  USER_PLAN_QTY = null;
+  bomInput.value = item.dataset.val;
+  bomSuggestBox.classList.remove("open");
+  populateBomOperations(item.dataset.val);
+});
+bomOpSelect.addEventListener("change", renderBomResults);
+document.getElementById("bomSearchBtn").addEventListener("click", () => { bomSuggestBox.classList.remove("open"); renderBomResults(); });
+document.getElementById("bomResetBtn").addEventListener("click", () => {
+  USER_PLAN_QTY = null;
+  bomInput.value = "";
+  bomOpSelect.innerHTML = `<option value="">— Select SO-ITEM First —</option>`;
+  bomOpSelect.disabled = true;
+  bomSuggestBox.classList.remove("open");
+  renderBomResults();
+  bomInput.focus();
 });
 
-/* --- DRUM REQ DATA & CONTROLLER --- */
+
+/* --- DRUM REQ MODULE LOGIC --- */
+function parseDrumRows(rawRows) {
+  return rawRows.map(row => {
+    const cleanRow = {};
+    for (let key in row) {
+      cleanRow[String(key || "").trim()] = String(row[key] == null ? "" : row[key]).trim();
+    }
+    const jobVal = cleanRow["Job No / Item No"] || cleanRow["Job No"] || cleanRow["Job_no"] || cleanRow["Item No"] || cleanRow["SO-ITEM"] || "";
+    const cableVal = cleanRow["Cable Description"] || cleanRow["Description"] || cleanRow["Material description"] || "";
+    const qtyVal = cleanRow["Qty"] || cleanRow["Plan Qty"] || cleanRow["Total Qty"] || "";
+    const drumSizeVal = cleanRow["Drum Size"] || cleanRow["Drum"] || "";
+    const noOfDrumsVal = cleanRow["No. of Drums"] || cleanRow["No of Drums"] || cleanRow["Drums"] || cleanRow["Count"] || "";
+    return {
+      jobNo: jobVal,
+      cableDesc: cableVal,
+      qty: qtyVal,
+      drumSize: drumSizeVal,
+      noOfDrums: noOfDrumsVal
+    };
+  }).filter(r => r.jobNo || r.drumSize);
+}
+
 async function loadDrumDataFromFile() {
-  // 1. Try drums.csv first (fast, lightweight)
+  // 1. Try drums.csv first
   try {
-    const resCsv = await fetch('drums.csv', { cache: 'no-store' });
-    if (resCsv.ok) {
-      const text = await resCsv.text();
-      return await new Promise((resolve) => {
-        Papa.parse(text, {
-          header: false,
+    const csvResp = await fetch(getCsvUrl('drums.csv'), { cache: 'no-store' });
+    if (csvResp.ok) {
+      const csvText = await csvResp.text();
+      await new Promise(resolve => {
+        Papa.parse(csvText, {
+          header: true,
           skipEmptyLines: true,
-          complete: (results) => {
-            const ok = parseDrumMatrix(results.data);
-            resolve(ok);
+          complete: function(results) {
+            DRUM_DATA = parseDrumRows(results.data || []);
+            console.log('Drum Req loaded from drums.csv:', DRUM_DATA.length);
+            resolve();
           }
         });
       });
+      if (DRUM_DATA.length > 0) return true;
     }
   } catch (e) {
-    console.warn('[drumreq] drums.csv not found, trying Drums Requirement.xlsx');
+    console.warn('drums.csv fetch skipped/failed:', e);
   }
 
-  // 2. Fallback: load directly from 'Drums Requirement.xlsx' using SheetJS (XLSX)
-  try {
-    const resXlsx = await fetch('Drums Requirement.xlsx', { cache: 'no-store' });
-    if (!resXlsx.ok) throw new Error('HTTP ' + resXlsx.status);
-    const buf = await resXlsx.arrayBuffer();
-    const wb = XLSX.read(buf, { type: 'array' });
-    const sheetName = wb.SheetNames.includes('Drums') ? 'Drums' : wb.SheetNames[0];
-    const sheet = wb.Sheets[sheetName];
-    const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
-    return parseDrumMatrix(matrix);
-  } catch (e) {
-    console.warn('[offline] Drum data unavailable — using cached version if present', e);
-    return false;
-  }
-}
-
-function parseDrumMatrix(allRows) {
-  if (!allRows || allRows.length < 2) return false;
-
-  // Locate the header row containing "Job No / Item No" (row index 3 in raw xlsx, row 0 in clean csv)
-  let headerRowIdx = -1;
-  for (let r = 0; r < Math.min(allRows.length, 15); r++) {
-    const row = allRows[r] || [];
-    if (row.some(c => normalizeHeader(c) === 'jobnoitemno')) {
-      headerRowIdx = r;
-      break;
+  // 2. Fallback to D.Xlsx / D.xlsx if present
+  const xlsxCandidates = ['D.Xlsx', 'D.xlsx', 'drums.xlsx'];
+  for (const fname of xlsxCandidates) {
+    try {
+      const resp = await fetch(getCsvUrl(fname), { cache: 'no-store' });
+      if (!resp.ok) continue;
+      const buf = await resp.arrayBuffer();
+      if (typeof XLSX !== 'undefined') {
+        const wb = XLSX.read(buf, { type: 'array' });
+        const firstSheet = wb.Sheets[wb.SheetNames[0]];
+        const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+        DRUM_DATA = parseDrumRows(jsonRows);
+        console.log('Drum Req loaded from ' + fname + ':', DRUM_DATA.length);
+        if (DRUM_DATA.length > 0) return true;
+      }
+    } catch (err) {
+      console.warn('Error loading ' + fname + ':', err);
     }
   }
-  if (headerRowIdx === -1) return false;
+  return DRUM_DATA.length > 0;
+}
 
-  const headers = (allRows[headerRowIdx] || []).map(h => String(h || '').trim());
-  const jobItemCol = headers.findIndex(h => normalizeHeader(h) === 'jobnoitemno');
-  const customerCol = headers.findIndex(h => normalizeHeader(h) === 'customername');
-  const descCol = headers.findIndex(h => normalizeHeader(h) === 'description');
-  const soQtyCol = headers.findIndex(h => normalizeHeader(h) === 'saleorderqty');
-  const totalDrumCol = headers.findIndex(h => normalizeHeader(h) === 'totaldrumreq');
+const drumInput = document.getElementById("drumInput");
+const drumSuggestBox = document.getElementById("drumSuggestBox");
+const drumGrid = document.getElementById("drumGrid");
+const drumResultTitle = document.getElementById("drumResultTitle");
+const drumResultCount = document.getElementById("drumResultCount");
 
-  // Identify all Drum Size-Category header columns up to the final Drum Size-Category column
-  // (Ignores summary table columns beyond the final Drum Size-Category block)
-  const drumGroups = [];
-  headers.forEach((h, idx) => {
-    const nh = normalizeHeader(h);
-    if (nh.startsWith('drumsizecategory')) {
-      // Find its corresponding Qty column (usually idx + 2, after Material, or idx + 1 if Material omitted)
-      let qtyIdx = -1;
-      for (let offset = 1; offset <= 3; offset++) {
-        const nextH = normalizeHeader(headers[idx + offset] || '');
-        if (nextH.startsWith('qty')) {
-          qtyIdx = idx + offset;
-          break;
-        }
+function getUniqueDrumJobs(q) {
+  const seen = new Map();
+  for (const row of DRUM_DATA) {
+    const j = String(row.jobNo || "").trim();
+    if (!j) continue;
+    const matches = !q || norm(j).includes(q) || norm(row.cableDesc).includes(q);
+    if (matches) {
+      if (!seen.has(j)) {
+        seen.set(j, { jobNo: j, desc: row.cableDesc, count: 0 });
       }
-      if (qtyIdx !== -1) {
-        drumGroups.push({
-          headerLabel: h.replace(/\s+\d+$/, '').trim() || 'Drum Size-Category',
-          sizeIdx: idx,
-          qtyIdx
-        });
-      }
+      seen.get(j).count++;
     }
-  });
-
-  if (jobItemCol === -1 || drumGroups.length === 0) return false;
-
-  const parsed = [];
-  for (let r = headerRowIdx + 1; r < allRows.length; r++) {
-    const row = allRows[r] || [];
-    const jobItem = String(row[jobItemCol] || '').trim();
-    if (!jobItem) continue;
-
-    const customer = customerCol !== -1 ? String(row[customerCol] || '').trim() : '';
-    const description = descCol !== -1 ? String(row[descCol] || '').trim() : '';
-    const rawSoQty = soQtyCol !== -1 ? row[soQtyCol] : '';
-    const saleOrderQty = rawSoQty !== '' && rawSoQty !== null && !isNaN(Number(rawSoQty))
-      ? Number(rawSoQty)
-      : String(rawSoQty || '').trim();
-
-    const drums = [];
-    let summedQty = 0;
-
-    drumGroups.forEach(g => {
-      const rawCat = String(row[g.sizeIdx] || '').trim();
-      const rawQ = row[g.qtyIdx];
-      const numQ = rawQ !== '' && rawQ !== null && !isNaN(Number(rawQ)) ? Number(rawQ) : 0;
-
-      // Include valid non-zero Drum Size-Category entries
-      if (rawCat && rawCat !== '0' && numQ > 0) {
-        drums.push({
-          category: rawCat,
-          qty: numQ
-        });
-        summedQty += numQ;
-      }
-    });
-
-    const rawTotalDrums = totalDrumCol !== -1 ? row[totalDrumCol] : '';
-    const totalDrums = (rawTotalDrums !== '' && rawTotalDrums !== null && !isNaN(Number(rawTotalDrums)))
-      ? Number(rawTotalDrums)
-      : summedQty;
-
-    parsed.push({
-      jobItem,
-      jobNo: jobItem.split('-')[0].trim(),
-      customer,
-      description,
-      saleOrderQty,
-      drums,
-      totalDrums
+  }
+  const arr = [...seen.values()];
+  if (q) {
+    arr.sort((a, b) => {
+      const aj = norm(a.jobNo), bj = norm(b.jobNo);
+      const aExact = aj === q ? 0 : aj.startsWith(q) ? 1 : 2;
+      const bExact = bj === q ? 0 : bj.startsWith(q) ? 1 : 2;
+      return aExact - bExact || aj.localeCompare(bj, undefined, { numeric: true });
     });
   }
-
-  DRUM_DATA = parsed;
-  return true;
+  return arr.slice(0, 60);
 }
 
-const drumInput = document.getElementById('drumInput');
-const drumSuggestBox = document.getElementById('drumSuggestBox');
-
-function getUniqueDrumJobItems() {
-  const map = new Map();
-  DRUM_DATA.forEach(d => {
-    const key = d.jobItem;
-    if (!map.has(key)) map.set(key, { count: 0, totalDrums: 0 });
-    const rec = map.get(key);
-    rec.count += 1;
-    rec.totalDrums += (Number(d.totalDrums) || 0);
-  });
-  return map;
-}
-
-function renderDrumSuggestions(term) {
-  const q = String(term || '').trim().toLowerCase();
-  const idxMap = getUniqueDrumJobItems();
-  const allKeys = Array.from(idxMap.keys());
-  const matches = q ? allKeys.filter(k => k.toLowerCase().includes(q)) : allKeys;
-
-  if (matches.length === 0) {
-    drumSuggestBox.innerHTML = `<div class="suggest-empty">No Job No / Item No match <b>“${esc(term)}”</b></div>`;
-    drumSuggestBox.classList.add('open');
+function showDrumSuggestions() {
+  if (!drumSuggestBox) return;
+  const q = norm(drumInput.value);
+  const items = getUniqueDrumJobs(q);
+  if (!items.length) {
+    drumSuggestBox.innerHTML = `<div class="suggest-empty">No matching Job No / Item No</div>`;
+    drumSuggestBox.classList.add("open");
     return;
   }
-
-  let html = `<div class="suggest-hint">${matches.length} items found</div>`;
-  matches.slice(0, 50).forEach((k, i) => {
-    const meta = idxMap.get(k);
-    html += `<div class="suggest-item" data-drumitem="${esc(k)}" data-idx="${i}">
-      <span>${esc(k)}</span>
-      <span class="meta">${meta.totalDrums} drums</span>
-    </div>`;
-  });
-  drumSuggestBox.innerHTML = html;
-  drumSuggestBox.classList.add('open');
-}
-
-function closeDrumSuggestions() {
-  drumSuggestBox.classList.remove('open');
-}
-
-function findExactDrumItem(term) {
-  const t = String(term || '').trim().toLowerCase();
-  if (!t) return null;
-  const hit = DRUM_DATA.find(d => d.jobItem.toLowerCase() === t);
-  return hit ? hit.jobItem : null;
-}
-
-function pickDrumSuggestion(val) {
-  drumInput.value = val;
-  closeDrumSuggestions();
-  renderDrumResults();
-}
-
-drumInput.addEventListener('input', () => {
-  const term = drumInput.value.trim();
-  const exact = findExactDrumItem(term);
-  if (exact) {
-    closeDrumSuggestions();
-    renderDrumResults();
-  } else {
-    renderDrumSuggestions(term);
-    document.getElementById('drumResultTitle').textContent = 'Enter Job No / Item No above';
-    document.getElementById('drumResultCount').textContent = '0 records';
-    document.getElementById('drumGrid').innerHTML = '<div class="empty"><div class="icon">🥁</div><p>Start typing a <b>Job No / Item No</b> above.</p></div>';
-  }
-});
-
-drumInput.addEventListener('focus', () => {
-  renderDrumSuggestions(drumInput.value.trim());
-});
-
-drumInput.addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter') return;
-  e.preventDefault();
-  const first = drumSuggestBox.querySelector('.suggest-item');
-  if (drumSuggestBox.classList.contains('open') && first) {
-    pickDrumSuggestion(first.dataset.drumitem);
-  } else {
-    renderDrumResults();
-  }
-  closeDrumSuggestions();
-});
-
-drumSuggestBox.addEventListener('mousedown', e => {
-  const item = e.target.closest('.suggest-item');
-  if (item) pickDrumSuggestion(item.dataset.drumitem);
-});
-
-document.addEventListener('click', e => {
-  const field = document.getElementById('drumField');
-  if (field && !field.contains(e.target)) closeDrumSuggestions();
-});
-
-function formatDrumNumber(val) {
-  if (val === '' || val === null || val === undefined) return '—';
-  const num = Number(val);
-  if (isNaN(num)) return esc(String(val));
-  return num.toLocaleString('en-IN');
+  const header = q ? `<div class="suggest-hint">Matching Job / Item (${items.length})</div>` : `<div class="suggest-hint">Available Job / Item</div>`;
+  drumSuggestBox.innerHTML = header + items.map(it =>
+    `<div class="suggest-item" data-val="${esc(it.jobNo)}">
+      <span>${esc(it.jobNo)}${it.desc ? ` <small style="color:var(--text-muted);font-weight:500;">— ${esc(it.desc)}</small>` : ''}</span>
+      <span class="meta">${it.count} ${it.count === 1 ? 'drum' : 'drums'}</span>
+    </div>`
+  ).join("");
+  drumSuggestBox.classList.add("open");
 }
 
 function renderDrumResults() {
-  const query = drumInput.value.trim();
-  const drumGrid = document.getElementById('drumGrid');
-  if (!query) return;
+  if (!drumInput || !drumGrid) return;
+  const q = drumInput.value.trim();
 
-  const qLower = query.toLowerCase();
-  let matches = DRUM_DATA.filter(d => d.jobItem.toLowerCase() === qLower);
-  if (matches.length === 0) {
-    matches = DRUM_DATA.filter(d => d.jobItem.toLowerCase().includes(qLower));
-  }
-
-  document.getElementById('drumResultTitle').textContent = query;
-  document.getElementById('drumResultCount').textContent = `${matches.length} record${matches.length === 1 ? '' : 's'}`;
-
-  if (matches.length === 0) {
-    drumGrid.innerHTML = `<div class="empty"><div class="icon">📭</div><p>No drum requirement found for <b>${esc(query)}</b></p></div>`;
+  if (!q) {
+    drumResultTitle.textContent = "Enter Job No / Item No above";
+    drumResultCount.textContent = "0 records";
+    drumGrid.innerHTML = `<div class="empty"><div class="icon">🥁</div><p>Start typing a <b>Job No / Item No</b> above.</p></div>`;
     return;
   }
 
-  let html = '';
-  matches.forEach(rec => {
-    const drumRowsHtml = rec.drums.length > 0
-      ? rec.drums.map(d => `
-          <div class="drum-req-row">
-            <div>${esc(d.category)}</div>
-            <div>${formatDrumNumber(d.qty)}</div>
-          </div>
-        `).join('')
-      : `<div class="drum-req-row"><div>No drums assigned</div><div>0</div></div>`;
+  const exactMatches = DRUM_DATA.filter(r => norm(r.jobNo) === norm(q));
+  const matches = exactMatches.length > 0
+    ? exactMatches
+    : DRUM_DATA.filter(r => norm(r.jobNo).includes(norm(q)));
 
-    html += `
-      <div class="card printable-card">
+  drumResultTitle.textContent = `Job / Item: ${q}`;
+  drumResultCount.textContent = `${matches.length} ${matches.length === 1 ? "entry" : "entries"}`;
+
+  if (!matches.length) {
+    drumGrid.innerHTML = `<div class="empty"><div class="icon">📭</div><p>No Drum Requirement records found for <b>${esc(q)}</b>.</p></div>`;
+    return;
+  }
+
+  // Group by Job No / Item No in case partial search matched multiple items
+  const grouped = new Map();
+  matches.forEach(r => {
+    const key = r.jobNo || q;
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key).push(r);
+  });
+
+  const cardsHtml = [];
+  grouped.forEach((rows, jobKey) => {
+    const first = rows[0];
+    const cableDesc = first.cableDesc || "—";
+    const qtyDisplay = first.qty || "—";
+
+    let totalDrums = 0;
+    let hasNumericDrums = false;
+
+    const drumRowsHtml = rows.map(r => {
+      const dSize = r.drumSize || "—";
+      const dCountRaw = r.noOfDrums || "0";
+      const dCountNum = parseFloat(dCountRaw);
+      if (!isNaN(dCountNum)) {
+        totalDrums += dCountNum;
+        hasNumericDrums = true;
+      }
+      return `<div class="drum-req-row">
+        <div>🛢️ ${esc(dSize)}</div>
+        <div>${esc(dCountRaw)}</div>
+      </div>`;
+    }).join("");
+
+    const totalText = hasNumericDrums ? Number(totalDrums.toFixed(3)).toString() : String(rows.length);
+
+    cardsHtml.push(`
+      <article class="card printable-card" style="grid-column: 1 / -1;">
         <div class="card-head">
-          <h3><span class="bullet"></span>${esc(rec.jobItem)}</h3>
+          <h3><span class="bullet"></span>${esc(jobKey)}</h3>
           <span class="op-tag">DRUM REQ</span>
         </div>
-        <div class="qc-card-body">
+
+        <div style="padding: 14px;">
           <div class="drum-summary-boxes">
             <div class="drum-info-box">
-              <div class="lbl">Customer Name</div>
-              <div class="val">${esc(rec.customer || '—')}</div>
+              <div class="lbl">Job No / Item No</div>
+              <div class="val">${esc(jobKey)}</div>
             </div>
             <div class="drum-info-box">
-              <div class="lbl">Description</div>
-              <div class="val">${esc(rec.description || '—')}</div>
+              <div class="lbl">Cable Description</div>
+              <div class="val">${esc(cableDesc)}</div>
             </div>
             <div class="drum-info-box highlight">
-              <div class="lbl">Sale Order QTY</div>
-              <div class="val">${formatDrumNumber(rec.saleOrderQty)}</div>
+              <div class="lbl">Qty</div>
+              <div class="val">${esc(qtyDisplay)}</div>
             </div>
           </div>
 
           <div class="drum-req-table">
             <div class="drum-req-head">
-              <div>Drum Size-Category</div>
-              <div>Qty</div>
+              <div>Drum Size</div>
+              <div>No. of Drums</div>
             </div>
             ${drumRowsHtml}
+            <div class="drum-total-foot">
+              <span>Total Drums Required</span>
+              <span class="total-val">${esc(totalText)}</span>
+            </div>
           </div>
         </div>
-        <div class="drum-total-foot">
-          <span>TOTAL NO. OF DRUMS</span>
-          <span class="total-val">${formatDrumNumber(rec.totalDrums)}</span>
-        </div>
-      </div>
-    `;
+      </article>
+    `);
   });
 
-  drumGrid.innerHTML = html;
+  drumGrid.innerHTML = cardsHtml.join("");
 }
 
-document.getElementById('drumSearchBtn').addEventListener('click', renderDrumResults);
-document.getElementById('drumResetBtn').addEventListener('click', () => {
-  drumInput.value = '';
-  document.getElementById('drumGrid').innerHTML = '<div class="empty"><div class="icon">🥁</div><p>Start typing a <b>Job No / Item No</b> above.</p></div>';
-  document.getElementById('drumResultTitle').textContent = 'Enter Job No / Item No above';
-  document.getElementById('drumResultCount').textContent = '0 records';
+if (drumInput) {
+  drumInput.addEventListener("input", () => {
+    showDrumSuggestions();
+    const exact = DRUM_DATA.some(r => norm(r.jobNo) === norm(drumInput.value));
+    if (exact) {
+      renderDrumResults();
+    } else if (!drumInput.value.trim()) {
+      renderDrumResults();
+    }
+  });
+  drumInput.addEventListener("focus", showDrumSuggestions);
+  drumInput.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      drumSuggestBox.classList.remove("open");
+      const items = getUniqueDrumJobs(norm(drumInput.value));
+      if (items.length && norm(items[0].jobNo) !== norm(drumInput.value)) {
+        drumInput.value = items[0].jobNo;
+      }
+      renderDrumResults();
+    }
+  });
+}
+if (drumSuggestBox) {
+  drumSuggestBox.addEventListener("click", e => {
+    const item = e.target.closest(".suggest-item");
+    if (!item) return;
+    drumInput.value = item.dataset.val;
+    drumSuggestBox.classList.remove("open");
+    renderDrumResults();
+  });
+}
+document.getElementById("drumSearchBtn")?.addEventListener("click", () => {
+  drumSuggestBox?.classList.remove("open");
+  renderDrumResults();
+});
+document.getElementById("drumResetBtn")?.addEventListener("click", () => {
+  if (drumInput) drumInput.value = "";
+  drumSuggestBox?.classList.remove("open");
+  renderDrumResults();
+  drumInput?.focus();
 });
 
 
-/* --- QC CALCULATORS (1. CR CALC & UNBALANCE [IPQC / fQC], 2. ARMOUR COVERAGE, ETC.) --- */
+document.addEventListener("click", e => {
+  if(!document.getElementById("jobField").contains(e.target)) suggestBox.classList.remove("open");
+  if(!document.getElementById("bomField").contains(e.target)) bomSuggestBox.classList.remove("open");
+  const drumFieldEl = document.getElementById("drumField");
+  if(drumFieldEl && !drumFieldEl.contains(e.target) && drumSuggestBox) drumSuggestBox.classList.remove("open");
+});
+
+
+/* --- QC CALCULATORS LOGIC --- */
+let CURRENT_CR_MODE = 'ipqc';
+
 window.switchCrMode = function(mode, event) {
-  if (event) event.preventDefault();
-  const isIpqc = mode === 'ipqc';
+  CURRENT_CR_MODE = mode === 'fqc' ? 'fqc' : 'ipqc';
   const btnIpqc = document.getElementById('btnCrModeIpqc');
   const btnFqc = document.getElementById('btnCrModeFqc');
   const panelIpqc = document.getElementById('cr-panel-ipqc');
   const panelFqc = document.getElementById('cr-panel-fqc');
-  if (btnIpqc) btnIpqc.classList.toggle('active', isIpqc);
-  if (btnFqc) btnFqc.classList.toggle('active', !isIpqc);
-  if (panelIpqc) panelIpqc.classList.toggle('active', isIpqc);
-  if (panelFqc) panelFqc.classList.toggle('active', !isIpqc);
+  if (btnIpqc) btnIpqc.classList.toggle('active', CURRENT_CR_MODE === 'ipqc');
+  if (btnFqc) btnFqc.classList.toggle('active', CURRENT_CR_MODE === 'fqc');
+  if (panelIpqc) panelIpqc.classList.toggle('active', CURRENT_CR_MODE === 'ipqc');
+  if (panelFqc) panelFqc.classList.toggle('active', CURRENT_CR_MODE === 'fqc');
 };
 
 window.calculateCRIpqc = function() {
-  const specCR = parseFloat(document.getElementById('ipqcSpecCR')?.value);
-  const maxCR = parseFloat(document.getElementById('ipqcMaxCR')?.value);
-  const minCR = parseFloat(document.getElementById('ipqcMinCR')?.value);
+  const spec = parseFloat(document.getElementById('ipqcSpecCR').value);
+  const max = parseFloat(document.getElementById('ipqcMaxCR').value);
+  const min = parseFloat(document.getElementById('ipqcMinCR').value);
 
   const outUnb = document.getElementById('ipqcOutUnbalance');
   const outHigh = document.getElementById('ipqcOutHigh');
   const outLow = document.getElementById('ipqcOutLow');
 
-  if (isNaN(specCR) || isNaN(maxCR) || isNaN(minCR) || specCR === 0 || maxCR === 0) {
-    outUnb.textContent = '—';
-    outHigh.textContent = '—';
-    outLow.textContent = '—';
+  if (!isNaN(max) && !isNaN(min) && max > 0) {
+    outUnb.textContent = (((max - min) / max) * 100).toFixed(2);
   } else {
-    const unbalance = ((maxCR - minCR) / maxCR) * 100;
-    const high = ((maxCR - specCR) / specCR) * 100;
-    const low = ((specCR - minCR) / specCR) * 100;
-
-    outUnb.textContent = unbalance.toFixed(2);
-    outHigh.textContent = high.toFixed(2);
-    outLow.textContent = low.toFixed(2);
+    outUnb.textContent = '—';
   }
 
-  const obs = parseFloat(document.getElementById('ipqcObsCR')?.value);
-  const len = parseFloat(document.getElementById('ipqcLenCR')?.value);
-  const temp = parseFloat(document.getElementById('ipqcTempCR')?.value);
-  const outCalCR = document.getElementById('ipqcOutCalCR');
-
-  if (isNaN(obs) || isNaN(len) || isNaN(temp) || len === 0) {
-    outCalCR.textContent = '—';
+  if (!isNaN(spec) && spec > 0 && !isNaN(max)) {
+    outHigh.textContent = (((spec - max) / spec) * 100).toFixed(2);
   } else {
-    const calCR = (obs / len) * (1 / (1 + 0.00393 * (temp - 20)));
-    outCalCR.textContent = calCR.toFixed(4);
+    outHigh.textContent = '—';
+  }
+
+  if (!isNaN(spec) && spec > 0 && !isNaN(min)) {
+    outLow.textContent = (((spec - min) / spec) * 100).toFixed(2);
+  } else {
+    outLow.textContent = '—';
+  }
+
+  const obs = parseFloat(document.getElementById('ipqcObsCR').value);
+  const len = parseFloat(document.getElementById('ipqcLenCR').value);
+  const temp = parseFloat(document.getElementById('ipqcTempCR').value);
+  const outCal = document.getElementById('ipqcOutCalCR');
+
+  if (!isNaN(obs) && !isNaN(len) && len > 0 && !isNaN(temp)) {
+    const denom = 1 + 0.004 * (temp - 20);
+    if (denom > 0) {
+      outCal.textContent = ((obs / len) * (1000 / denom)).toFixed(4);
+    } else {
+      outCal.textContent = '—';
+    }
+  } else {
+    outCal.textContent = '—';
   }
 };
 
-function calculateCRCombined() {
+window.calculateCRCombined = function() {
   const alpha = parseFloat(document.getElementById('crMaterial')?.value) || 0.004;
-  const specCR = parseFloat(document.getElementById('specCR')?.value);
-  const len = parseFloat(document.getElementById('lenCR')?.value);
-  const minCR = parseFloat(document.getElementById('minCR')?.value);
-  const maxCR = parseFloat(document.getElementById('maxCR')?.value);
-  const temp = parseFloat(document.getElementById('tempCR')?.value);
+  const spec = parseFloat(document.getElementById('specCR').value);
+  const len = parseFloat(document.getElementById('lenCR').value);
+  const min = parseFloat(document.getElementById('minCR').value);
+  const max = parseFloat(document.getElementById('maxCR').value);
+  const temp = parseFloat(document.getElementById('tempCR').value);
 
   const outCalCR = document.getElementById('outCalCR');
   const outCalCRMin = document.getElementById('outCalCRMin');
   const outCrStatus = document.getElementById('outCrStatus');
+  const cardCrStatus = document.getElementById('cardCrStatus');
   const outHighLow = document.getElementById('outHighLow');
-  const outUnb = document.getElementById('outUnbalance');
-  const cardStatus = document.getElementById('cardCrStatus');
-  const cardHighLow = document.getElementById('cardCrHighLow');
+  const cardCrHighLow = document.getElementById('cardCrHighLow');
+  const outUnbalance = document.getElementById('outUnbalance');
 
-  const validLenTemp = !isNaN(len) && len > 0 && !isNaN(temp);
-  const tempFactor = validLenTemp ? (1 + alpha * (temp - 20)) : NaN;
-  const lenKm = validLenTemp ? (len / 1000) : NaN;
+  let calMax = NaN;
+  let calMin = NaN;
 
-  let calcCrMax = NaN;
-  if (validLenTemp && !isNaN(maxCR) && tempFactor > 0) {
-    calcCrMax = (maxCR / lenKm) / tempFactor;
-    outCalCR.textContent = calcCrMax.toFixed(4);
+  // Corrected CR @ 20°C: (Obs * 1000) / (Length * (1 + alpha * (Temp - 20)))
+  if (!isNaN(len) && len > 0 && !isNaN(temp)) {
+    const tempDenom = 1 + alpha * (temp - 20);
+    if (tempDenom > 0) {
+      if (!isNaN(max)) {
+        calMax = (max * 1000) / (len * tempDenom);
+        outCalCR.textContent = calMax.toFixed(4);
+      } else {
+        outCalCR.textContent = '—';
+      }
+      if (!isNaN(min)) {
+        calMin = (min * 1000) / (len * tempDenom);
+        outCalCRMin.textContent = calMin.toFixed(4);
+      } else {
+        outCalCRMin.textContent = '—';
+      }
+    } else {
+      outCalCR.textContent = '—';
+      outCalCRMin.textContent = '—';
+    }
   } else {
     outCalCR.textContent = '—';
-  }
-
-  let calcCrMin = NaN;
-  if (validLenTemp && !isNaN(minCR) && tempFactor > 0) {
-    calcCrMin = (minCR / lenKm) / tempFactor;
-    outCalCRMin.textContent = calcCrMin.toFixed(4);
-  } else {
     outCalCRMin.textContent = '—';
   }
 
-  if (cardStatus) cardStatus.classList.remove('warning', 'success');
-  if (cardHighLow) cardHighLow.classList.remove('warning', 'success');
-
-  if (!isNaN(calcCrMax) && !isNaN(specCR) && specCR > 0) {
-    const isHigh = calcCrMax > specCR;
-    const pctDiff = Math.abs(((calcCrMax - specCR) / specCR) * 100);
-    const pctRounded = Number(pctDiff.toFixed(1));
-
-    if (isHigh) {
-      outCrStatus.textContent = 'HIGH CR';
-      outHighLow.textContent = `${pctRounded} % HIGH`;
-      if (cardStatus) cardStatus.classList.add('warning');
-      if (cardHighLow) cardHighLow.classList.add('warning');
+  // CR Status (Pass if Corrected Max CR <= Specified CR)
+  if (!isNaN(calMax) && !isNaN(spec) && spec > 0) {
+    if (calMax <= spec) {
+      outCrStatus.textContent = 'PASS';
+      if (cardCrStatus) cardCrStatus.className = 'result-card success';
     } else {
-      outCrStatus.textContent = 'LOW CR';
-      outHighLow.textContent = `${pctRounded} %LOW`;
-      if (cardStatus) cardStatus.classList.add('success');
-      if (cardHighLow) cardHighLow.classList.add('success');
+      outCrStatus.textContent = 'FAIL (HIGH)';
+      if (cardCrStatus) cardCrStatus.className = 'result-card warning';
     }
   } else {
     outCrStatus.textContent = '—';
+    if (cardCrStatus) cardCrStatus.className = 'result-card';
+  }
+
+  // % of CR High / Low vs Specified CR: ((CalCR - SpecCR) / SpecCR) * 100
+  if (!isNaN(spec) && spec > 0 && (!isNaN(calMax) || !isNaN(calMin))) {
+    const fmtPct = (v) => {
+      const pct = ((v - spec) / spec) * 100;
+      return `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`;
+    };
+    if (!isNaN(calMin) && !isNaN(calMax) && calMin !== calMax) {
+      outHighLow.textContent = `${fmtPct(calMin)} to ${fmtPct(calMax)}`;
+    } else {
+      const refVal = !isNaN(calMax) ? calMax : calMin;
+      outHighLow.textContent = fmtPct(refVal);
+    }
+    const maxPct = ((!isNaN(calMax) ? calMax : calMin) - spec) / spec * 100;
+    if (cardCrHighLow) {
+      cardCrHighLow.className = maxPct <= 0 ? 'result-card success' : 'result-card warning';
+    }
+  } else {
     outHighLow.textContent = '—';
+    if (cardCrHighLow) cardCrHighLow.className = 'result-card';
   }
 
-  if (!isNaN(maxCR) && !isNaN(minCR) && maxCR > 0) {
-    const unbalance = ((maxCR - minCR) / maxCR) * 100;
-    outUnb.textContent = unbalance.toFixed(2);
+  // CR Unbalance (%): ((Max - Min) / Max) * 100
+  if (!isNaN(max) && !isNaN(min) && max > 0 && max >= min) {
+    outUnbalance.textContent = (((max - min) / max) * 100).toFixed(2);
   } else {
-    outUnb.textContent = '—';
+    outUnbalance.textContent = '—';
   }
-}
+};
 
-function calculateArmCov() {
-  const cableDia = parseFloat(document.getElementById('covCableDia')?.value);
-  const wireDia = parseFloat(document.getElementById('covWireDia')?.value);
-  const lay = parseFloat(document.getElementById('covLay')?.value);
-  const wires = parseFloat(document.getElementById('covWires')?.value);
-  const outCov = document.getElementById('outCov');
+window.calculateArmCov = function() {
+  const D = parseFloat(document.getElementById('covCableDia').value);
+  const d = parseFloat(document.getElementById('covWireDia').value);
+  const L = parseFloat(document.getElementById('covLay').value);
+  const n = parseFloat(document.getElementById('covWires').value);
+  const out = document.getElementById('outCov');
 
-  if (!isNaN(cableDia) && !isNaN(wireDia) && !isNaN(lay) && !isNaN(wires) && lay !== 0) {
-    const dMean = cableDia + wireDia;
-    const alpha = Math.atan((Math.PI * dMean) / lay);
-    const cov = ((wires * wireDia) / (Math.PI * dMean * Math.cos(alpha))) * 100;
-    outCov.textContent = isFinite(cov) ? cov.toFixed(2) : '—';
+  if (!isNaN(D) && !isNaN(d) && !isNaN(L) && !isNaN(n) && (D + d) > 0 && L > 0) {
+    const tanAlpha = (Math.PI * (D + d)) / L;
+    const alphaRad = Math.atan(tanAlpha);
+    const cosAlpha = Math.cos(alphaRad);
+    const denom = Math.PI * (D + d) * cosAlpha;
+    if (denom > 0) {
+      const cov = ((n * d) / denom) * 100;
+      out.textContent = cov.toFixed(2);
+    } else {
+      out.textContent = '—';
+    }
   } else {
-    outCov.textContent = '—';
+    out.textContent = '—';
+  }
+};
+
+function calculateIR() {
+  const reading = parseFloat(document.getElementById('irReading').value);
+  const length = parseFloat(document.getElementById('irLength').value);
+  const coreDia = parseFloat(document.getElementById('irCoreDia').value);
+  const condDia = parseFloat(document.getElementById('irCondDia').value);
+  if (!isNaN(reading) && !isNaN(length) && length > 0) {
+    const ir = (reading * length) / 1000;
+    document.getElementById('irResultOut').textContent = ir.toFixed(3);
+    if (!isNaN(coreDia) && !isNaN(condDia) && coreDia > 0 && condDia > 0 && coreDia > condDia) {
+      const logVal = Math.log10(coreDia / condDia);
+      if (logVal > 0) {
+        const irConst = ir / (0.367 * logVal);
+        document.getElementById('irConstOut').textContent = irConst.toFixed(2);
+        document.getElementById('vrConstOut').textContent = (irConst * 100000000000).toExponential(3);
+      } else {
+        document.getElementById('irConstOut').textContent = '—';
+        document.getElementById('vrConstOut').textContent = '—';
+      }
+    } else {
+      document.getElementById('irConstOut').textContent = '—';
+      document.getElementById('vrConstOut').textContent = '—';
+    }
+  } else {
+    document.getElementById('irResultOut').textContent = '—';
+    document.getElementById('irConstOut').textContent = '—';
+    document.getElementById('vrConstOut').textContent = '—';
   }
 }
+['irReading', 'irLength', 'irCoreDia', 'irCondDia'].forEach(id => document.getElementById(id).addEventListener('input', calculateIR));
 
-window.calculateCRCombined = calculateCRCombined;
-window.calculateArmCov = calculateArmCov;
+function calculateCap() {
+  const reading = parseFloat(document.getElementById('capReading').value);
+  const length = parseFloat(document.getElementById('capLength').value);
+  if (!isNaN(reading) && !isNaN(length) && length > 0) {
+    document.getElementById('capResultOut').textContent = ((reading * 1000) / length).toFixed(2);
+  } else {
+    document.getElementById('capResultOut').textContent = '—';
+  }
+}
+['capReading', 'capLength'].forEach(id => document.getElementById(id).addEventListener('input', calculateCap));
 
-['crMaterial', 'specCR', 'maxCR', 'minCR', 'lenCR', 'tempCR'].forEach(id => {
-  const el = document.getElementById(id);
-  if (el) el.addEventListener('input', calculateCRCombined);
+function calculateHvFail() {
+  const len = parseFloat(document.getElementById('hvLength').value);
+  const topCr = parseFloat(document.getElementById('hvTopCr').value);
+  const botCr = parseFloat(document.getElementById('hvBottomCr').value);
+  if (!isNaN(topCr) && !isNaN(botCr)) {
+    const totalCr = topCr + botCr;
+    document.getElementById('hvTotalCrOut').textContent = totalCr.toFixed(4);
+    if (!isNaN(len) && len > 0 && totalCr > 0) {
+      document.getElementById('hvTopSideOut').textContent = ((len / totalCr) * topCr).toFixed(2);
+      document.getElementById('hvBottomSideOut').textContent = ((len / totalCr) * botCr).toFixed(2);
+    } else {
+      document.getElementById('hvTopSideOut').textContent = '—';
+      document.getElementById('hvBottomSideOut').textContent = '—';
+    }
+  } else {
+    document.getElementById('hvTotalCrOut').textContent = '—';
+    document.getElementById('hvTopSideOut').textContent = '—';
+    document.getElementById('hvBottomSideOut').textContent = '—';
+  }
+}
+['hvLength', 'hvTopCr', 'hvBottomCr'].forEach(id => document.getElementById(id).addEventListener('input', calculateHvFail));
+
+function calculateThick() {
+  const min = parseFloat(document.getElementById('thickMin').value);
+  const max = parseFloat(document.getElementById('thickMax').value);
+  if (!isNaN(min) && !isNaN(max) && max > 0) {
+    document.getElementById('thickAvgOut').textContent = ((min + max) / 2).toFixed(3);
+    document.getElementById('thickConcOut').textContent = ((min / max) * 100).toFixed(2);
+  } else {
+    document.getElementById('thickAvgOut').textContent = '—';
+    document.getElementById('thickConcOut').textContent = '—';
+  }
+}
+['thickMin', 'thickMax'].forEach(id => document.getElementById(id).addEventListener('input', calculateThick));
+
+function calculateBraid() {
+  const d = parseFloat(document.getElementById('brD').value);
+  const D = parseFloat(document.getElementById('brBigD').value);
+  const N = parseFloat(document.getElementById('brN').value);
+  const M = parseFloat(document.getElementById('brM').value);
+  const L = parseFloat(document.getElementById('brL').value);
+  if (!isNaN(N) && !isNaN(M)) {
+    const totalWires = N * M;
+    document.getElementById('brTotalWiresOut').textContent = totalWires;
+    if (!isNaN(d) && !isNaN(D) && !isNaN(L) && L > 0) {
+      const tanAlpha = (Math.PI * (D + 2 * d)) / L;
+      const alpha = Math.atan(tanAlpha);
+      const cosAlpha = Math.cos(alpha);
+      const denom = 2 * Math.PI * (D + 2 * d) * cosAlpha;
+      if (denom > 0) {
+        const F = (totalWires * d) / denom;
+        const cov = (2 * F - Math.pow(F, 2)) * 100;
+        document.getElementById('brFOut').textContent = F.toFixed(4);
+        document.getElementById('brCovOut').textContent = cov.toFixed(2);
+      } else {
+        document.getElementById('brFOut').textContent = '—';
+        document.getElementById('brCovOut').textContent = '—';
+      }
+    } else {
+      document.getElementById('brFOut').textContent = '—';
+      document.getElementById('brCovOut').textContent = '—';
+    }
+  } else {
+    document.getElementById('brTotalWiresOut').textContent = '—';
+    document.getElementById('brFOut').textContent = '—';
+    document.getElementById('brCovOut').textContent = '—';
+  }
+}
+['brD', 'brBigD', 'brN', 'brM', 'brL'].forEach(id => document.getElementById(id).addEventListener('input', calculateBraid));
+
+document.getElementById('tensileShape').addEventListener('change', function() {
+  const isTub = this.value === 'tubular';
+  document.getElementById('tubularInputs').style.display = isTub ? 'block' : 'none';
+  document.getElementById('dumbbellInputs').style.display = isTub ? 'none' : 'block';
+  calculateTensile();
 });
-['covCableDia', 'covWireDia', 'covLay', 'covWires'].forEach(id => {
-  const el = document.getElementById(id);
-  if (el) el.addEventListener('input', calculateArmCov);
-});
-
-const irR = document.getElementById('irReading'), irL = document.getElementById('irLength'), irD = document.getElementById('irCoreDia'), irCond = document.getElementById('irCondDia');
-function calcIR(){
-  const r = parseFloat(irR.value), l = parseFloat(irL.value), D = parseFloat(irD.value), d = parseFloat(irCond.value);
-  if(isNaN(r) || isNaN(l) || r <= 0 || l <= 0){ document.getElementById('irResultOut').textContent = '—'; document.getElementById('irConstOut').textContent = '—'; document.getElementById('vrConstOut').textContent = '—'; return; }
-  const totalIR = r * 1e6;
-  document.getElementById('irResultOut').innerHTML = formatScientific(totalIR);
-  const irConst = r * l;
-  document.getElementById('irConstOut').textContent = irConst.toFixed(2);
-  if(!isNaN(D) && !isNaN(d) && D > d && d > 0){
-    const vrConst = (totalIR * l) / (2 * Math.PI * Math.log(D / d));
-    document.getElementById('vrConstOut').innerHTML = formatScientific(vrConst);
-  } else { document.getElementById('vrConstOut').textContent = '—'; }
-}
-[irR, irL, irD, irCond].forEach(el => el.addEventListener('input', calcIR));
-
-const capR = document.getElementById('capReading'), capL = document.getElementById('capLength');
-function calcCap(){
-  const r = parseFloat(capR.value), l = parseFloat(capL.value);
-  if(isNaN(r) || isNaN(l) || l <= 0){ document.getElementById('capResultOut').textContent = '—'; return; }
-  document.getElementById('capResultOut').textContent = (r / l).toFixed(2);
-}
-[capR, capL].forEach(el => el.addEventListener('input', calcCap));
-
-const hvL = document.getElementById('hvLength'), hvT = document.getElementById('hvTopCr'), hvB = document.getElementById('hvBottomCr');
-function calcHV(){
-  const l = parseFloat(hvL.value), t = parseFloat(hvT.value), b = parseFloat(hvB.value);
-  if(isNaN(l) || isNaN(t) || isNaN(b) || (t + b) === 0){ document.getElementById('hvTotalCrOut').textContent = '—'; document.getElementById('hvTopSideOut').textContent = '—'; document.getElementById('hvBottomSideOut').textContent = '—'; return; }
-  const total = t + b;
-  document.getElementById('hvTotalCrOut').textContent = total.toFixed(6);
-  const topDist = l * (t / total);
-  document.getElementById('hvTopSideOut').textContent = topDist.toFixed(2);
-  document.getElementById('hvBottomSideOut').textContent = (l - topDist).toFixed(2);
-}
-[hvL, hvT, hvB].forEach(el => el.addEventListener('input', calcHV));
-
-const thMin = document.getElementById('thickMin'), thMax = document.getElementById('thickMax');
-function calcThick(){
-  const min = parseFloat(thMin.value), max = parseFloat(thMax.value);
-  if(isNaN(min) || isNaN(max) || max === 0){ document.getElementById('thickAvgOut').textContent = '—'; document.getElementById('thickConcOut').textContent = '—'; return; }
-  document.getElementById('thickAvgOut').textContent = ((min + max) / 2).toFixed(3);
-  document.getElementById('thickConcOut').textContent = (((max - min) / max) * 100).toFixed(2);
-}
-[thMin, thMax].forEach(el => el.addEventListener('input', calcThick));
-
-const brD = document.getElementById('brD'), brBigD = document.getElementById('brBigD'), brN = document.getElementById('brN'), brM = document.getElementById('brM'), brL = document.getElementById('brL');
-function calcBraid(){
-  const d = parseFloat(brD.value), bigD = parseFloat(brBigD.value), N = parseFloat(brN.value), M = parseFloat(brM.value), L = parseFloat(brL.value);
-  if(isNaN(d) || isNaN(bigD) || isNaN(N) || isNaN(M) || isNaN(L) || bigD <= 0 || L <= 0){ document.getElementById('brTotalWiresOut').textContent = '—'; document.getElementById('brFOut').textContent = '—'; document.getElementById('brCovOut').textContent = '—'; return; }
-  const totalWires = N * M;
-  document.getElementById('brTotalWiresOut').textContent = totalWires;
-  const tanTheta = (Math.PI * bigD) / L;
-  const cosTheta = L / Math.hypot(L, Math.PI * bigD);
-  const F = ((M / 2) * N * d) / (Math.PI * bigD * cosTheta);
-  document.getElementById('brFOut').textContent = F.toFixed(4);
-  document.getElementById('brCovOut').textContent = ((2 * F - F * F) * 100).toFixed(2);
-}
-[brD, brBigD, brN, brM, brL].forEach(el => el.addEventListener('input', calcBraid));
-
-const tShape = document.getElementById('tensileShape'), tDia = document.getElementById('tDia'), tThick = document.getElementById('tThick'), dWidth = document.getElementById('dWidth'), dThick = document.getElementById('dThick'), tLoad = document.getElementById('tLoad'), tElong = document.getElementById('tElong'), tInit = document.getElementById('tInit');
-function toggleTensileShape(){
-  const isTubular = tShape.value === 'tubular';
-  document.getElementById('tubularInputs').style.display = isTubular ? 'block' : 'none';
-  document.getElementById('dumbbellInputs').style.display = isTubular ? 'none' : 'block';
-  calcTensile();
-}
-function calcTensile(){
+function calculateTensile() {
+  const shape = document.getElementById('tensileShape').value;
   let area = NaN;
-  if(tShape.value === 'tubular'){
-    const dia = parseFloat(tDia.value), th = parseFloat(tThick.value);
-    if(!isNaN(dia) && !isNaN(th)) area = (Math.PI / 4) * (dia * dia - (dia - 2 * th) * (dia - 2 * th));
+  if (shape === 'tubular') {
+    const D = parseFloat(document.getElementById('tDia').value);
+    const t = parseFloat(document.getElementById('tThick').value);
+    if (!isNaN(D) && !isNaN(t)) area = Math.PI * (D - t) * t;
   } else {
-    const w = parseFloat(dWidth.value), th = parseFloat(dThick.value);
-    if(!isNaN(w) && !isNaN(th)) area = w * th;
+    const W = parseFloat(document.getElementById('dWidth').value);
+    const t = parseFloat(document.getElementById('dThick').value);
+    if (!isNaN(W) && !isNaN(t)) area = W * t;
   }
-  const load = parseFloat(tLoad.value), elong = parseFloat(tElong.value), init = parseFloat(tInit.value);
-  if(!isNaN(area) && area > 0){
-    document.getElementById('tAreaOut').textContent = area.toFixed(2);
-    if(!isNaN(load)) document.getElementById('tTsOut').textContent = (load / area).toFixed(2);
+  const load = parseFloat(document.getElementById('tLoad').value);
+  const elong = parseFloat(document.getElementById('tElong').value);
+  const init = parseFloat(document.getElementById('tInit').value);
+  if (!isNaN(area) && area > 0) {
+    document.getElementById('tAreaOut').textContent = area.toFixed(3);
+    if (!isNaN(load)) document.getElementById('tTsOut').textContent = (load / area).toFixed(2);
     else document.getElementById('tTsOut').textContent = '—';
-  } else { document.getElementById('tAreaOut').textContent = '—'; document.getElementById('tTsOut').textContent = '—'; }
-  if(!isNaN(elong) && !isNaN(init) && init > 0) document.getElementById('tElongOut').textContent = (((elong - init) / init) * 100).toFixed(1);
-  else document.getElementById('tElongOut').textContent = '—';
-}
-tShape.addEventListener('change', toggleTensileShape);
-[tDia, tThick, dWidth, dThick, tLoad, tElong, tInit].forEach(el => el.addEventListener('input', calcTensile));
-
-const hShape = document.getElementById('hotSetShape'), hCore = document.getElementById('hCoreDia'), hCond = document.getElementById('hCondDia'), hThick = document.getElementById('hThick'), hWidth = document.getElementById('hWidth'), hInit = document.getElementById('hInit'), hElong = document.getElementById('hElong'), hCool = document.getElementById('hCool');
-function toggleHotSetShape(){
-  const isTubular = hShape.value === 'tubular';
-  document.getElementById('tubularHotInputs').style.display = isTubular ? 'block' : 'none';
-  document.getElementById('dumbbellHotInputs').style.display = isTubular ? 'none' : 'block';
-  calcHotSet();
-}
-function calcHotSet(){
-  let area = NaN;
-  if(hShape.value === 'tubular'){
-    const d1 = parseFloat(hCore.value), d2 = parseFloat(hCond.value);
-    if(!isNaN(d1) && !isNaN(d2)) area = (Math.PI / 4) * (d1 * d1 - d2 * d2);
   } else {
-    const th = parseFloat(hThick.value), w = parseFloat(hWidth.value);
-    if(!isNaN(th) && !isNaN(w)) area = th * w;
+    document.getElementById('tAreaOut').textContent = '—';
+    document.getElementById('tTsOut').textContent = '—';
   }
-  if(!isNaN(area) && area > 0) document.getElementById('hWeightOut').textContent = (area * 0.2).toFixed(2);
+  if (!isNaN(elong) && !isNaN(init) && init > 0) {
+    document.getElementById('tElongOut').textContent = (((elong - init) / init) * 100).toFixed(2);
+  } else {
+    document.getElementById('tElongOut').textContent = '—';
+  }
+}
+['tDia', 'tThick', 'dWidth', 'dThick', 'tLoad', 'tElong', 'tInit'].forEach(id => document.getElementById(id).addEventListener('input', calculateTensile));
+
+document.getElementById('hotSetShape').addEventListener('change', function() {
+  const isTub = this.value === 'tubular';
+  document.getElementById('tubularHotInputs').style.display = isTub ? 'block' : 'none';
+  document.getElementById('dumbbellHotInputs').style.display = isTub ? 'none' : 'block';
+  calculateHotSet();
+});
+function calculateHotSet() {
+  const shape = document.getElementById('hotSetShape').value;
+  let weight = NaN;
+  if (shape === 'tubular') {
+    const D = parseFloat(document.getElementById('hCoreDia').value);
+    const d = parseFloat(document.getElementById('hCondDia').value);
+    if (!isNaN(D) && !isNaN(d) && D > d) weight = 0.785 * (Math.pow(D, 2) - Math.pow(d, 2)) * 20;
+  } else {
+    const t = parseFloat(document.getElementById('hThick').value);
+    const W = parseFloat(document.getElementById('hWidth').value);
+    if (!isNaN(t) && !isNaN(W)) weight = t * W * 20;
+  }
+  const init = parseFloat(document.getElementById('hInit').value);
+  const elong = parseFloat(document.getElementById('hElong').value);
+  const cool = parseFloat(document.getElementById('hCool').value);
+  if (!isNaN(weight) && weight > 0) document.getElementById('hWeightOut').textContent = weight.toFixed(2);
   else document.getElementById('hWeightOut').textContent = '—';
-  const init = parseFloat(hInit.value), elong = parseFloat(hElong.value), cool = parseFloat(hCool.value);
-  if(!isNaN(init) && !isNaN(elong) && init > 0) document.getElementById('hHotOut').textContent = (((elong - init) / init) * 100).toFixed(1);
+  if (!isNaN(elong) && !isNaN(init) && init > 0) document.getElementById('hHotOut').textContent = (((elong - init) / init) * 100).toFixed(2);
   else document.getElementById('hHotOut').textContent = '—';
-  if(!isNaN(init) && !isNaN(cool) && init > 0) document.getElementById('hPermOut').textContent = (((cool - init) / init) * 100).toFixed(1);
+  if (!isNaN(cool) && !isNaN(init) && init > 0) document.getElementById('hPermOut').textContent = (((cool - init) / init) * 100).toFixed(2);
   else document.getElementById('hPermOut').textContent = '—';
 }
-hShape.addEventListener('change', toggleHotSetShape);
-[hCore, hCond, hThick, hWidth, hInit, hElong, hCool].forEach(el => el.addEventListener('input', calcHotSet));
+['hCoreDia', 'hCondDia', 'hThick', 'hWidth', 'hInit', 'hElong', 'hCool'].forEach(id => document.getElementById(id).addEventListener('input', calculateHotSet));
 
-/* --- PRINT ENGINE --- */
-window.triggerPrint = function(event, mode){
-  if (event) event.preventDefault();
+/* --- PRINT / PDF GENERATION --- */
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[s]);
+}
+
+function generateGatePasses(dept, dateStr, timeStr, count) {
+  const container = document.getElementById('gatePassPrintArea');
+  const cols = 3;
+  const rows = Math.ceil(count / cols);
+  container.style.setProperty('--gp-rows', rows);
+  container.classList.toggle('gp-dense', rows > 9);
+
+  const safeDept = escapeHtml(dept.toUpperCase());
+  const safeDate = escapeHtml(dateStr);
+  const safeTime = escapeHtml(timeStr);
+
+  const now = new Date();
+  const y = String(now.getFullYear()).slice(-2);
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const h = String(now.getHours()).padStart(2, '0');
+  const min = String(now.getMinutes()).padStart(2, '0');
+  const baseBatch = `${y}${m}${d}${h}${min}`;
+
+  let html = '';
+  for (let i = 1; i <= count; i++) {
+    const seq = String(i).padStart(2, '0');
+    const uniqueId = `GP-${baseBatch}-${seq}`;
+    html += `
+      <div class="gate-pass-card">
+        <div class="gp-company">THERMOCABLES LTD.</div>
+        <div class="gp-dept">${safeDept}</div>
+        <div class="gp-serial">${uniqueId}</div>
+        <div class="gp-datetime">
+          <span>Date: <b>${safeDate}</b></span>
+          <span>Time: <b>${safeTime}</b></span>
+        </div>
+        <div class="gp-sig-area">
+          <div class="gp-sig-line"></div>
+          <div class="gp-sig-label">Approved By</div>
+        </div>
+      </div>
+    `;
+  }
+  container.innerHTML = html;
+}
+
+window.triggerPrint = function(event, mode) {
+  if (mode === 'gatepass') {
+    const deptEl = document.getElementById('gpDept');
+    const dateEl = document.getElementById('gpDate');
+
+    const deptVal = deptEl.value.trim();
+    const dateRaw = dateEl.value;
+    const hVal = document.getElementById('gpHour').value;
+    const mVal = document.getElementById('gpMinute').value;
+    const apVal = document.getElementById('gpAmPm').value;
+    const count = GP_STANDARD_COUNT;
+
+    if (!deptVal) {
+      deptEl.classList.add('gp-invalid');
+      deptEl.focus();
+      setTimeout(() => deptEl.classList.remove('gp-invalid'), 2000);
+      alert('Please enter the Department.');
+      return;
+    }
+    if (!dateRaw) {
+      dateEl.classList.add('gp-invalid');
+      dateEl.focus();
+      setTimeout(() => dateEl.classList.remove('gp-invalid'), 2000);
+      alert('Please select a Date.');
+      return;
+    }
+
+    const timeVal = `${hVal}:${mVal} ${apVal}`;
+    const dateVal = formatDateForDisplay(dateRaw);
+
+    generateGatePasses(deptVal, dateVal, timeVal, count);
+    document.body.classList.add('printing-gatepass');
+    setTimeout(() => { window.print(); }, 150);
+    return;
+  }
+
+  const now = new Date();
+  document.getElementById('pDate').textContent = now.toLocaleDateString('en-GB');
+  document.getElementById('pTime').textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
   document.getElementById('pCompany').textContent = localStorage.getItem('tc_company') || 'THERMOCABLES LTD.';
   document.getElementById('pDept').textContent = localStorage.getItem('tc_dept') || 'QC DEPARTMENT';
   document.getElementById('pPrepBy').textContent = localStorage.getItem('tc_prep') || '—';
   document.getElementById('pVerBy').textContent = localStorage.getItem('tc_ver') || '—';
-
-  const now = new Date();
-  document.getElementById('pDate').textContent = now.toLocaleDateString('en-GB');
-  document.getElementById('pTime').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-  const printInputsDiv = document.getElementById('printInputs');
-  printInputsDiv.innerHTML = '';
-
-  if (mode === 'gatepass') {
-    const deptEl = document.getElementById('gpDept');
-    const dateEl = document.getElementById('gpDate');
-    const hourEl = document.getElementById('gpHour');
-    const minEl = document.getElementById('gpMinute');
-    const apEl = document.getElementById('gpAmPm');
-
-    const dateVal = dateEl.value;
-    const hourVal = hourEl.value;
-    const minVal = minEl.value;
-    const amPmVal = apEl.value;
-
-    dateEl.classList.remove('gp-invalid');
-    if (!dateVal) {
-      dateEl.classList.add('gp-invalid');
-      alert('Please select a Date for the gate pass.');
-      dateEl.focus();
-      return;
-    }
-
-    const totalCount = GP_STANDARD_COUNT;
-    const cols = 3;
-    const rows = Math.ceil(totalCount / cols);
-
-    const companyName = localStorage.getItem('tc_company') || 'THERMOCABLES LTD.';
-    const deptName = (deptEl.value || '').trim() || (localStorage.getItem('tc_gp_dept') || localStorage.getItem('tc_dept') || 'PRODUCTION').trim();
-    const displayDate = formatDateForDisplay(dateVal);
-    const displayTime = `${hourVal}:${minVal} ${amPmVal}`;
-
-    const gpArea = document.getElementById('gatePassPrintArea');
-    gpArea.style.setProperty('--gp-rows', rows);
-    gpArea.classList.toggle('gp-dense', rows > 9);
-
-    const cardsHtml = [];
-    for (let i = 1; i <= totalCount; i++) {
-      const serial = `TC-GP-${String(i).padStart(2, '0')}`;
-      cardsHtml.push(`
-        <div class="gate-pass-card">
-          <div class="gp-company">${esc(companyName)}</div>
-          ${deptName ? `<div class="gp-dept">${esc(deptName)}</div>` : ''}
-          <div class="gp-serial">${serial}</div>
-          <div class="gp-datetime">
-            <span>Date: ${esc(displayDate)}</span>
-            <span>Out: ${esc(displayTime)}</span>
-          </div>
-          <div class="gp-sig-area">
-            <div class="gp-sig-line"></div>
-            <div class="gp-sig-label">Sign</div>
-          </div>
-        </div>
-      `);
-    }
-
-    gpArea.innerHTML = cardsHtml.join('');
-
-    document.body.classList.add('printing-gatepass');
-    setTimeout(() => {
-      window.print();
-      setTimeout(() => {
-        document.body.classList.remove('printing-gatepass');
-        gpArea.innerHTML = '';
-        gpArea.style.removeProperty('--gp-rows');
-        gpArea.classList.remove('gp-dense');
-      }, 300);
-    }, 100);
-    return;
-  }
-
-  let rowsHtml = '';
+  const inputsContainer = document.getElementById('printInputs');
 
   if (mode === 'job') {
-    document.getElementById('pDocTitle').textContent = 'JOB CARD';
-    document.getElementById('pTestType').textContent = 'JOB CARD DETAILS';
-    rowsHtml += `<tr><th>Job No</th><td>${esc(jobInput.value || '—')}</td></tr>`;
-    rowsHtml += `<tr><th>Operation</th><td>${esc(opSelect.value || '—')}</td></tr>`;
+    document.getElementById('pDocTitle').textContent = 'JOB CARD SPECIFICATION SHEET';
+    document.getElementById('pTestType').textContent = document.getElementById('jobResultTitle').textContent;
+    inputsContainer.innerHTML = '';
   } else if (mode === 'bom') {
-    document.getElementById('pDocTitle').textContent = 'BILL OF MATERIALS (BOM)';
-    document.getElementById('pTestType').textContent = 'BOM CALCULATION';
-    rowsHtml += `<tr><th>SO-ITEM</th><td>${esc(bomInput.value || '—')}</td></tr>`;
-    rowsHtml += `<tr><th>Operation JDM</th><td>${esc(document.getElementById('bomOpSelect').value || 'All Operations')}</td></tr>`;
-    const planQtyVal = document.getElementById('planQtyInput');
-    if (planQtyVal) rowsHtml += `<tr><th>Plan / PRD Qty</th><td>${esc(planQtyVal.value || '0')}</td></tr>`;
+    document.getElementById('pDocTitle').textContent = 'BILL OF MATERIALS (BOM) SHEET';
+    document.getElementById('pTestType').textContent = document.getElementById('bomResultTitle').textContent;
+    inputsContainer.innerHTML = '';
   } else if (mode === 'drumreq') {
-    document.getElementById('pDocTitle').textContent = 'DRUM REQUIREMENT';
-    document.getElementById('pTestType').textContent = 'DRUM ALLOCATION DETAILS';
-    rowsHtml += `<tr><th>Job No / Item No</th><td>${esc(drumInput.value || '—')}</td></tr>`;
+    document.getElementById('pDocTitle').textContent = 'DRUM REQUIREMENT SHEET';
+    document.getElementById('pTestType').textContent = document.getElementById('drumResultTitle').textContent;
+    inputsContainer.innerHTML = '';
   } else if (mode === 'qc') {
-    const activeTab = document.querySelector('.qc-tab-btn.active');
-    let testName = activeTab ? activeTab.textContent.trim().toUpperCase() : 'QC CALCULATION';
+    document.getElementById('pDocTitle').textContent = 'QUALITY CONTROL TEST REPORT';
+    const activeTabBtn = document.querySelector('.qc-tab-btn.active');
     const activeCard = document.querySelector('.qc-card.active');
-    let printScope = activeCard;
-    if (activeCard && activeCard.id === 'qc-card-cr') {
-      const activeSub = activeCard.querySelector('.cr-subpanel.active');
-      if (activeSub) {
-        printScope = activeSub;
-        const modeLabel = activeSub.id === 'cr-panel-fqc' ? 'fQC' : 'IPQC';
-        testName = `${testName} (${modeLabel})`;
+    const tabTitle = activeTabBtn ? activeTabBtn.textContent.trim() : 'QC Report';
+    const modeSuffix = (activeCard && activeCard.id === 'qc-card-cr')
+      ? ` (${CURRENT_CR_MODE.toUpperCase()})`
+      : '';
+    document.getElementById('pTestType').textContent = tabTitle + modeSuffix;
+
+    let inputsHtml = '<table class="print-inputs-table"><thead><tr><th colspan="2">Test Input Parameters</th></tr></thead><tbody>';
+    let hasInputs = false;
+    activeCard.querySelectorAll('.input-group').forEach(grp => {
+      if (grp.offsetParent === null) return;
+      if (grp.parentElement.style.display === 'none') return;
+      const lbl = grp.querySelector('label').innerText.split('(')[0].trim();
+      const input = grp.querySelector('input, select');
+      let val = input.tagName === 'SELECT' ? input.options[input.selectedIndex].text : input.value;
+      if (val && val !== '') {
+        hasInputs = true;
+        inputsHtml += `<tr><td style="width: 45%;"><strong>${lbl}</strong></td><td>${val}</td></tr>`;
       }
-    }
-    document.getElementById('pDocTitle').textContent = 'QUALITY CONTROL REPORT';
-    document.getElementById('pTestType').textContent = testName;
-    if (printScope) {
-      printScope.querySelectorAll('.input-group').forEach(grp => {
-        const lblEl = grp.querySelector('label');
-        const inputEl = grp.querySelector('input, select');
-        if (lblEl && inputEl) {
-          const cloneLbl = lblEl.cloneNode(true);
-          const hint = cloneLbl.querySelector('.unit-hint');
-          if (hint) hint.remove();
-          let valText = inputEl.value;
-          if (inputEl.tagName === 'SELECT') valText = inputEl.options[inputEl.selectedIndex]?.text || valText;
-          if (valText !== '' && valText !== null) {
-            rowsHtml += `<tr><th>${esc(cloneLbl.textContent.trim())}</th><td>${esc(valText)}</td></tr>`;
-          }
-        }
-      });
-    }
+    });
+    inputsHtml += '</tbody></table>';
+    inputsContainer.innerHTML = hasInputs ? inputsHtml : '';
   }
-
-  if (rowsHtml) {
-    printInputsDiv.innerHTML = `<table class="print-inputs-table">${rowsHtml}</table>`;
-  }
-
   window.print();
 };
 
-initGatePassUI();
+window.addEventListener('afterprint', () => {
+  document.body.classList.remove('printing-gatepass');
+  document.getElementById('gatePassPrintArea').innerHTML = '';
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  initGatePassUI();
+});
+
 })();
 </script>
 </body>
