@@ -1952,11 +1952,11 @@ body {
 .jc-spec-table thead th {
   background: var(--bg-subtle);
   color: var(--text-secondary);
-  font-size: 0.7rem;
+  font-size: 0.64rem;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 10px 14px;
+  letter-spacing: 0.04em;
+  padding: 8px 10px;
   border-bottom: 1.5px solid var(--border-light);
 }
 .jc-spec-table thead th:first-child {
@@ -1978,24 +1978,25 @@ body {
   background: #f0f9ff;
 }
 .jc-spec-table tbody td {
-  padding: 10px 14px;
+  padding: 7px 10px;
   vertical-align: middle;
   word-break: break-word;
+  line-height: 1.32;
 }
 .jc-spec-table tbody td.jc-param-h {
   text-align: left;
-  font-size: 0.74rem;
+  font-size: 0.64rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   color: var(--text-secondary);
   border-right: 1px solid var(--border-subtle);
 }
 .jc-spec-table tbody td.jc-param-d {
   text-align: left;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: 0.72rem;
+  font-weight: 600;
   color: var(--text-primary);
 }
 /* Bottom Middle Aligned Barcodes */
@@ -5679,8 +5680,14 @@ function parseCSVLine(line) {
   return result;
 }
 
+function sanitizeEncodingText(str) {
+  return String(str ?? '')
+    .replace(/\uFFFD/g, '±')
+    .replace(/\+\/\-/g, '±');
+}
+
 function parseCSV(text) {
-  const cleanText = String(text || '').replace(/^\uFEFF/, '');
+  const cleanText = sanitizeEncodingText(String(text || '').replace(/^\uFEFF/, ''));
   const lines = cleanText.split(/\r?\n/).filter(l => l.trim() !== '');
   if (lines.length < 2) return [];
   const headers = parseCSVLine(lines[0]).map(h => h.replace(/^\uFEFF/, '').trim());
@@ -5690,11 +5697,23 @@ function parseCSV(text) {
     if (cols.length < 2) continue;
     const obj = {};
     headers.forEach((h, idx) => {
-      if (h) obj[h] = (cols[idx] !== undefined && cols[idx] !== null) ? String(cols[idx]).trim() : '';
+      if (h) obj[h] = (cols[idx] !== undefined && cols[idx] !== null) ? sanitizeEncodingText(String(cols[idx]).trim()) : '';
     });
     data.push(obj);
   }
   return data;
+}
+
+async function decodeResponseTextSmart(res) {
+  const buf = await res.arrayBuffer();
+  const utf8Text = new TextDecoder('utf-8', { fatal: false }).decode(buf);
+  if (utf8Text.includes('\uFFFD')) {
+    try {
+      const winText = new TextDecoder('windows-1252').decode(buf);
+      if (!winText.includes('\uFFFD')) return sanitizeEncodingText(winText);
+    } catch (e) {}
+  }
+  return sanitizeEncodingText(utf8Text);
 }
 
 async function fetchDirectFresh(url) {
@@ -5786,7 +5805,7 @@ async function loadJobDataFromCSV() {
         lastErr = `HTTP ${res.status} loading ${src}`;
         continue;
       }
-      const text = await res.text();
+      const text = await decodeResponseTextSmart(res);
       if (!text || text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
         lastErr = `Invalid CSV content in ${src}`;
         continue;
@@ -5815,7 +5834,7 @@ async function loadBomDataFromCSV() {
   try {
     const res = await fetchDirectFresh('bom.csv');
     if (!res.ok) throw new Error(`HTTP ${res.status} loading bom.csv`);
-    const text = await res.text();
+    const text = await decodeResponseTextSmart(res);
     BOM_DATA = parseCSV(text);
     buildBomIndex();
     if (BOM_DATA.length > 0 && allBomKeys.length === 0) {
@@ -5849,7 +5868,7 @@ async function loadDrumDataFromFile() {
           break;
         }
       } else {
-        const text = await res.text();
+        const text = await decodeResponseTextSmart(res);
         if (text && !text.trim().startsWith('<!DOCTYPE') && !text.trim().startsWith('<html')) {
           const rows = parseCSV(text);
           if (rows && rows.length > 0) {
@@ -5976,7 +5995,7 @@ window.saveAdminSettings = function() {
 };
 
 function esc(s) {
-  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return sanitizeEncodingText(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function fmt(v) {
