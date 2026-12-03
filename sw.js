@@ -1,6 +1,6 @@
 /* Thermocables Portal — Service Worker */
 
-const VERSION      = 'v1.0.3-xmas';
+const VERSION      = 'v1.0.4'; // Bump this on every deploy
 const SHELL_CACHE  = `tc-shell-${VERSION}`;
 const DATA_CACHE   = `tc-data-${VERSION}`;
 
@@ -40,6 +40,10 @@ self.addEventListener('activate', (event) => {
           .map(k => caches.delete(k))
       );
       await self.clients.claim();
+
+      // Tell all open PWA tabs/windows a new version took over
+      const clients = await self.clients.matchAll({ type: 'window' });
+      clients.forEach(client => client.postMessage({ type: 'SW_UPDATED', version: VERSION }));
     })()
   );
 });
@@ -67,7 +71,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. Network-First for HTML / page navigation so index.html is always latest when online
+  // 3. Network-First for HTML / page navigation
   const isHtmlRequest =
     req.mode === 'navigate' ||
     url.pathname.endsWith('/') ||
@@ -79,9 +83,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 4. Stale-While-Revalidate for same-origin assets
+  // 4. Network-First for same-origin assets (ensures updated JS/CSS/manifest show immediately)
   if (url.origin === self.location.origin) {
-    event.respondWith(staleWhileRevalidate(req, SHELL_CACHE));
+    event.respondWith(networkFirst(req, SHELL_CACHE, false));
     return;
   }
 
@@ -113,18 +117,6 @@ async function networkFirst(req, cacheName, isHtml = false) {
     }
     return new Response('Offline', { status: 503 });
   }
-}
-
-async function staleWhileRevalidate(req, cacheName) {
-  const cache = await caches.open(cacheName);
-  const cached = await cache.match(req);
-  const networkPromise = fetch(req)
-    .then(async res => {
-      if (res.ok) await cache.put(req, res.clone());
-      return res;
-    })
-    .catch(() => null);
-  return cached || networkPromise || new Response('', { status: 504 });
 }
 
 async function cacheFirst(req, cacheName) {
