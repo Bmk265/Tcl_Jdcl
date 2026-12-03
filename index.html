@@ -14,6 +14,7 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjMGIyMDQ2Ii8+PHBhdGggZD0iTTMwIDY1VjM1aDh2MjJoMjB2OEgzMHptMjgtMzBoMTJ2MzBINTgvMzV6IiBmaWxsPSJ3aGl0ZSIvPjxjaXJjbGUgY3g9IjQ2IiBjeT0iNDIiIHI9IjYiIGZpbGw9IiMzYjgyZjYiLz48L3N2Zz4=">
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
@@ -1853,6 +1854,204 @@ body {
   opacity: 0.75;
 }
 
+/* --- JOB CARD ENHANCED LAYOUT (BANNERS, 2-COL PARAMS, BARCODES) --- */
+.jc-meta-header {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+@media (min-width: 480px) {
+  .jc-meta-header {
+    grid-template-columns: 1.3fr 1.5fr 0.9fr;
+  }
+}
+.jc-meta-box {
+  background: var(--bg-app);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 8px 11px;
+}
+.jc-meta-box .lbl {
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+.jc-meta-box .val {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  word-break: break-word;
+  line-height: 1.3;
+}
+.jc-meta-box.qty .val {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--accent-primary);
+  font-weight: 800;
+}
+
+.jc-ops-banners {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--bg-app);
+  border-bottom: 1px solid var(--border-subtle);
+}
+@media (min-width: 480px) {
+  .jc-ops-banners {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.jc-op-banner {
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.jc-op-banner.current {
+  background: var(--success-bg);
+  border: 1.5px solid var(--success-border);
+  color: var(--success-text);
+}
+.jc-op-banner.next {
+  background: var(--warning-bg);
+  border: 1.5px solid var(--warning-border);
+  color: var(--warning-text);
+}
+.jc-op-banner .lbl {
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.85;
+}
+.jc-op-banner .val {
+  font-size: 0.86rem;
+  font-weight: 800;
+  word-break: break-word;
+}
+
+.jc-param-table {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+}
+.jc-param-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.jc-param-row:last-child {
+  border-bottom: none;
+}
+.jc-param-row:nth-child(even) {
+  background: #f0f9ff;
+}
+.jc-param-h {
+  text-align: left;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  flex: 1;
+  word-break: break-word;
+}
+.jc-param-d {
+  text-align: right;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  flex: 1;
+  word-break: break-word;
+}
+
+.jc-barcode-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--bg-app);
+  border-top: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+.jc-barcode-box {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.jc-barcode-box.left {
+  align-items: flex-start;
+  text-align: left;
+}
+.jc-barcode-box.right {
+  align-items: flex-end;
+  text-align: right;
+  margin-left: auto;
+}
+.jc-barcode-lbl {
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+.jc-barcode-box svg {
+  max-width: 100%;
+  height: 44px;
+  background: #ffffff;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border-light);
+}
+@media print {
+  .jc-meta-header {
+    display: grid !important;
+    grid-template-columns: 1.3fr 1.5fr 0.9fr !important;
+  }
+  .jc-meta-box {
+    border: 1px solid #000 !important;
+    background: #fff !important;
+  }
+  .jc-meta-box * { color: #000 !important; }
+  .jc-ops-banners {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    background: #fff !important;
+    border-bottom: 1px solid #000 !important;
+  }
+  .jc-op-banner {
+    border: 1px solid #000 !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .jc-param-row {
+    border-bottom: 1px solid #000 !important;
+    background: #fff !important;
+  }
+  .jc-param-h, .jc-param-d { color: #000 !important; }
+  .jc-barcode-foot {
+    border-top: 1px solid #000 !important;
+    background: #fff !important;
+  }
+  .jc-barcode-box svg {
+    border: none !important;
+  }
+}
+
 /* --- BOM TABLE & MULTI-ITEM --- */
 .bom-table {
   display: flex;
@@ -3310,42 +3509,41 @@ body.has-offline-banner .app { padding-top: 48px; }
     </div>
   </div>
 
-  <!-- JOB CARDS MODULE (SEARCH BY JOB NO -> DROPDOWN OPERATIONS -> SHOW CARD + DAILY TOTAL) -->
+  <!-- JOB CARDS MODULE (SO-ITEM AS JOB NUMBER + MULTI-JOB SUPPORT) -->
   <div class="view-section" id="view-jobcards">
     <div id="jobcardsMaintenanceNotice"></div>
     <div id="jobcardsContentWrap">
       <div class="search-panel">
         <div class="field" id="jobField">
-          <label>1. Search Job No (SO-ITEM)</label>
-          <input type="text" id="jobInput" placeholder="Type Job No / SO-ITEM..." autocomplete="off" inputmode="text">
+          <label>Job Number / SO-ITEM (Add One or Multiple)</label>
+          <input type="text" id="jobInput" placeholder="Type or select SO-ITEM / job no..." autocomplete="off" inputmode="text">
           <div class="suggest" id="suggestBox"></div>
         </div>
         <div class="field">
-          <label>2. Select Operation</label>
-          <select id="opSelect" disabled><option value="">— Select Job No First —</option></select>
+          <label>Select Operation</label>
+          <select id="opSelect" disabled><option value="">— Add Job First —</option></select>
         </div>
         <div class="search-buttons">
-          <button class="btn-search" id="searchBtn">➕ Add Card</button>
+          <button class="btn-search" id="searchBtn">➕ Add / Show</button>
           <button class="btn-reset" id="resetBtn">Clear All</button>
         </div>
       </div>
 
       <div class="multi-item-panel" id="jobSelectedPanel" style="display: none;">
         <div class="multi-item-panel-head">
-          <span class="multi-item-panel-title" id="jobSelectedTitle">Added Job Cards (0)</span>
+          <span class="multi-item-panel-title" id="jobSelectedTitle">Selected Job Cards (0)</span>
           <button type="button" class="btn-mini-del" onclick="resetJobSearch()">Clear All</button>
         </div>
         <div class="multi-chip-list" id="jobChipList"></div>
       </div>
 
       <div class="result-bar">
-        <div class="result-title" id="jobResultTitle">Search Job No &amp; select an Operation</div>
-        <div class="counter" id="jobResultCount">0 cards</div>
+        <div class="result-title" id="jobResultTitle">Enter details above</div>
+        <div class="counter" id="jobResultCount">0 records</div>
       </div>
       <div class="grid" id="jobGrid">
-        <div class="empty"><div class="icon">🔎</div><p>Search a <b>Job No (SO-ITEM)</b>, choose an <b>Operation</b> from the dropdown, and click <b>Add Card</b>.</p></div>
+        <div class="empty"><div class="icon">🔎</div><p>Start typing a <b>job number (SO-ITEM)</b> above to add one or multiple jobs.</p></div>
       </div>
-      <div id="jobDailyTotalContainer"></div>
       <button class="btn-print no-print" onclick="triggerPrint(event, 'job')">Save as PDF</button>
     </div>
   </div>
@@ -5032,8 +5230,8 @@ function initFirebaseLiveSync() {
           loadDrumDataFromFile();
         }
 
-        if (prevRole !== CURRENT_ROLE) {
-          if (activeSearchedJobNo) selectJobNumberForOperations(activeSearchedJobNo);
+        if (prevRole !== CURRENT_ROLE && selectedJobsList.length > 0) {
+          populateOpsForSelectedJobs();
           renderJobResults();
         }
 
@@ -5555,19 +5753,38 @@ function parseExcelBuffer(arrayBuffer) {
 
 async function loadJobDataFromCSV() {
   JOB_LOAD_ERROR = '';
-  try {
-    const res = await fetchDirectFresh('ref.csv');
-    if (!res.ok) throw new Error(`HTTP ${res.status} loading ref.csv`);
-    const text = await res.text();
-    JOB_DATA = parseCSV(text);
-    buildJobIndex();
-    if (JOB_DATA.length > 0 && allJobNos.length === 0) {
-      const sampleCols = Object.keys(JOB_DATA[0]).slice(0, 4).join(', ');
-      JOB_LOAD_ERROR = `Loaded ${JOB_DATA.length} rows, but missing "SO-ITEM" / "JOB NO" column (Found: ${sampleCols})`;
+  const sources = ['data.csv', 'ref.csv'];
+  let loaded = false;
+  let lastErr = '';
+
+  for (const src of sources) {
+    try {
+      const res = await fetchDirectFresh(src);
+      if (!res.ok) {
+        lastErr = `HTTP ${res.status} loading ${src}`;
+        continue;
+      }
+      const text = await res.text();
+      if (!text || text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
+        lastErr = `Invalid CSV content in ${src}`;
+        continue;
+      }
+      JOB_DATA = parseCSV(text);
+      buildJobIndex();
+      loaded = true;
+      if (JOB_DATA.length > 0 && allJobNos.length === 0) {
+        const sampleCols = Object.keys(JOB_DATA[0]).slice(0, 4).join(', ');
+        JOB_LOAD_ERROR = `Loaded ${JOB_DATA.length} rows from ${src}, but missing "SO-ITEM" column (Found: ${sampleCols})`;
+      }
+      break;
+    } catch (err) {
+      lastErr = `${src}: ${err.message || 'Network/File error'}`;
     }
-  } catch (err) {
-    console.warn('Could not load ref.csv:', err);
-    JOB_LOAD_ERROR = `Unable to load ref.csv (${err.message || 'Network/File error'}).`;
+  }
+
+  if (!loaded) {
+    console.warn('Could not load data.csv / ref.csv:', lastErr);
+    JOB_LOAD_ERROR = `Unable to load data.csv or ref.csv (${lastErr}).`;
   }
 }
 
@@ -5753,11 +5970,10 @@ function parseNumSafe(val) {
   return isNaN(num) ? 0 : num;
 }
 
-/* --- JOB CARDS MODULE (SEARCH JOB NO -> DROPDOWN OPERATIONS -> SHOW SELECTED CARDS + DAILY TOTAL) --- */
+/* --- JOB CARDS MODULE (SO-ITEM AS JOB NUMBER + MULTI-JOB + DAILY TOTAL) --- */
 const jobMap = new Map();
 let allJobNos = [];
-let activeSearchedJobNo = '';
-let selectedJobCardEntries = []; // Array of { id, jobNo, opName, row }
+let selectedJobsList = [];
 
 function buildJobIndex() {
   jobMap.clear();
@@ -5778,8 +5994,7 @@ const jobInput = document.getElementById('jobInput'),
       jobResultCount = document.getElementById('jobResultCount'),
       jobSelectedPanel = document.getElementById('jobSelectedPanel'),
       jobSelectedTitle = document.getElementById('jobSelectedTitle'),
-      jobChipList = document.getElementById('jobChipList'),
-      jobDailyTotalContainer = document.getElementById('jobDailyTotalContainer');
+      jobChipList = document.getElementById('jobChipList');
 
 function getFilteredJobRows(rows) {
   let filtered = rows;
@@ -5797,9 +6012,18 @@ function getFilteredJobRows(rows) {
   return filtered;
 }
 
+function getAllSelectedJobRows() {
+  const combined = [];
+  selectedJobsList.forEach(jobNo => {
+    const rows = getFilteredJobRows(jobMap.get(jobNo) || []);
+    rows.forEach(r => combined.push(r));
+  });
+  return combined;
+}
+
 function renderJobSuggestions(q) {
   if (JOB_DATA.length === 0) {
-    const msg = JOB_LOAD_ERROR || 'Loading ref.csv data... Please wait or click Reload Latest.';
+    const msg = JOB_LOAD_ERROR || 'Loading data.csv / ref.csv... Please wait or click Reload Latest.';
     suggestBox.innerHTML = `<div class="suggest-empty">${esc(msg)}</div>`;
     suggestBox.classList.add('open');
     return;
@@ -5811,288 +6035,265 @@ function renderJobSuggestions(q) {
   }
   const matches = allJobNos.filter(j => j.toLowerCase().includes(query)).slice(0, 60);
   if (matches.length === 0) {
-    suggestBox.innerHTML = `<div class="suggest-empty">No matching Job No found</div>`;
+    suggestBox.innerHTML = `<div class="suggest-empty">No matching SO-ITEM / job found</div>`;
   } else {
-    const hint = `<div class="suggest-hint">Select Job No to load its Operations</div>`;
+    const hint = `<div class="suggest-hint">Click to add to Job Cards</div>`;
     suggestBox.innerHTML = hint + matches.map(j => {
       const count = getFilteredJobRows(jobMap.get(j) || []).length;
-      const isCurrent = (activeSearchedJobNo === j);
-      return `<div class="suggest-item" data-job="${esc(j)}"><span>${esc(j)}</span><span class="meta">${isCurrent ? 'Selected' : `${count} ops`}</span></div>`;
+      const alreadyAdded = selectedJobsList.includes(j);
+      return `<div class="suggest-item" data-job="${esc(j)}"><span>${esc(j)}</span><span class="meta">${alreadyAdded ? '✓ Added' : `${count} ops`}</span></div>`;
     }).join('');
   }
   suggestBox.classList.add('open');
 }
 
-function selectJobNumberForOperations(jobNo) {
-  const cleanJob = cleanRefId(jobNo);
-  if (!cleanJob || !jobMap.has(cleanJob)) return false;
-
-  activeSearchedJobNo = cleanJob;
-  jobInput.value = cleanJob;
-  suggestBox.classList.remove('open');
-
-  const rows = getFilteredJobRows(jobMap.get(cleanJob) || []);
-  const ops = [...new Set(rows.map(r => getJobCardOp(r)).filter(Boolean))];
-
-  if (ops.length === 0) {
-    opSelect.innerHTML = '<option value="">— No Operations Available —</option>';
+function populateOpsForSelectedJobs() {
+  const prevVal = opSelect.value;
+  if (selectedJobsList.length === 0) {
+    opSelect.innerHTML = '<option value="">— Add Job First —</option>';
     opSelect.disabled = true;
-    jobResultTitle.innerHTML = `Job <span>${esc(cleanJob)}</span> — No operations available for your role`;
-    return true;
+    return;
   }
-
-  opSelect.innerHTML = `<option value="">— Choose Operation (${ops.length}) —</option>` +
-    ops.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+  const rows = getAllSelectedJobRows();
+  const ops = [...new Set(rows.map(r => getJobCardOp(r)).filter(Boolean))];
+  opSelect.innerHTML = `<option value="">All Operations (${ops.length})</option>` + ops.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
   opSelect.disabled = false;
-
-  // Automatically focus operation dropdown so user can pick an operation right away
-  if (ops.length === 1) {
-    opSelect.value = ops[0];
-    addSelectedJobOperationCard();
-  } else {
-    opSelect.focus();
-    if (selectedJobCardEntries.length === 0) {
-      jobResultTitle.innerHTML = `Job <span>${esc(cleanJob)}</span> — Select an operation from dropdown`;
-    }
+  if (prevVal && ops.includes(prevVal)) {
+    opSelect.value = prevVal;
   }
-  return true;
-}
-
-function addSelectedJobOperationCard() {
-  const jobNo = cleanRefId(activeSearchedJobNo || jobInput.value);
-  const opVal = opSelect.value;
-
-  if (!jobNo || !jobMap.has(jobNo)) {
-    renderJobSuggestions(jobInput.value);
-    return false;
-  }
-  if (!opVal) {
-    opSelect.focus();
-    return false;
-  }
-
-  const rows = getFilteredJobRows(jobMap.get(jobNo) || []).filter(r => getJobCardOp(r) === opVal);
-  if (rows.length === 0) return false;
-
-  rows.forEach((row, idx) => {
-    const entryId = `${jobNo}||${opVal}||${idx}`;
-    const exists = selectedJobCardEntries.some(item => item.id === entryId);
-    if (!exists) {
-      selectedJobCardEntries.push({
-        id: entryId,
-        jobNo,
-        opName: opVal,
-        row
-      });
-    }
-  });
-
-  renderJobSelectedChips();
-  renderJobResults();
-  return true;
 }
 
 function renderJobSelectedChips() {
-  if (selectedJobCardEntries.length === 0) {
+  if (selectedJobsList.length === 0) {
     jobSelectedPanel.style.display = 'none';
     jobChipList.innerHTML = '';
     return;
   }
   jobSelectedPanel.style.display = 'block';
-  jobSelectedTitle.textContent = `Added Job Cards (${selectedJobCardEntries.length})`;
-  jobChipList.innerHTML = selectedJobCardEntries.map(entry => `
+  jobSelectedTitle.textContent = `Selected Job Cards (${selectedJobsList.length})`;
+  jobChipList.innerHTML = selectedJobsList.map(j => `
     <span class="multi-chip">
-      <span>${esc(entry.jobNo)} · ${esc(entry.opName)}</span>
-      <button type="button" class="multi-chip-remove" title="Remove ${esc(entry.jobNo)} (${esc(entry.opName)})" onclick="removeSelectedJobEntry('${esc(entry.id)}')">✕</button>
+      <span>${esc(j)}</span>
+      <button type="button" class="multi-chip-remove" title="Remove ${esc(j)}" onclick="removeSelectedJob('${esc(j)}')">✕</button>
     </span>
   `).join('');
 }
 
-window.removeSelectedJobEntry = function(entryId) {
-  selectedJobCardEntries = selectedJobCardEntries.filter(item => item.id !== entryId);
+function addJobToSelection(jobNo) {
+  const cleanJob = cleanRefId(jobNo);
+  if (!cleanJob || !jobMap.has(cleanJob)) return false;
+  if (!selectedJobsList.includes(cleanJob)) {
+    selectedJobsList.push(cleanJob);
+  }
+  jobInput.value = '';
+  suggestBox.classList.remove('open');
   renderJobSelectedChips();
+  populateOpsForSelectedJobs();
+  renderJobResults();
+  return true;
+}
+
+window.removeSelectedJob = function(jobNo) {
+  selectedJobsList = selectedJobsList.filter(j => j !== jobNo);
+  renderJobSelectedChips();
+  if (selectedJobsList.length === 0) {
+    resetJobSearch();
+    return;
+  }
+  populateOpsForSelectedJobs();
   renderJobResults();
 };
 
-function renderJobDailySummary(entries) {
-  if (!entries || entries.length === 0) {
-    jobDailyTotalContainer.innerHTML = '';
-    return;
-  }
-
-  let totalPlanQty = 0;
-  const uniqueJobs = new Set();
-  const opBreakdown = new Map();
-
-  entries.forEach(entry => {
-    const r = entry.row;
-    const qty = parseNumSafe(r['Plan Qty']);
-    const op = entry.opName || getJobCardOp(r) || 'Unassigned';
-    uniqueJobs.add(entry.jobNo);
-    totalPlanQty += qty;
-    opBreakdown.set(op, (opBreakdown.get(op) || 0) + qty);
+function getJobCardParams(r) {
+  const pairs = [];
+  const keyMap = new Map();
+  Object.keys(r || {}).forEach(k => {
+    keyMap.set(normalizeColKey(k), k);
   });
 
-  const opRowsHtml = [...opBreakdown.entries()].map(([op, qty]) => `
-    <div class="bom-daily-row">
-      <div style="grid-column: 1 / 3; font-family: inherit; font-weight: 700; color: var(--text-primary);">${esc(op)}</div>
-      <div>${fmt(qty)}</div>
-    </div>
-  `).join('');
+  for (let i = 1; i <= 50; i++) {
+    const hKey = keyMap.get(`${i}h`);
+    const dKey = keyMap.get(`${i}d`);
+    const hVal = hKey ? String(r[hKey] ?? '').trim() : '';
+    const dVal = dKey ? String(r[dKey] ?? '').trim() : '';
+    if (hVal || dVal) {
+      pairs.push({ heading: hVal || `Parameter ${i}`, value: dVal || '—' });
+    }
+  }
+  return pairs;
+}
 
-  jobDailyTotalContainer.innerHTML = `
-    <div class="daily-total-card">
-      <div class="daily-total-head">
-        <h3>📊 Daily Total — Job Cards</h3>
-        <span class="daily-total-badge">${uniqueJobs.size} Job(s) • ${entries.length} Card(s)</span>
-      </div>
-      <div class="daily-total-body">
-        <div class="daily-total-grid">
-          <div class="daily-stat-box">
-            <div class="lbl">Unique Jobs</div>
-            <div class="val">${uniqueJobs.size}</div>
-          </div>
-          <div class="daily-stat-box">
-            <div class="lbl">Selected Cards</div>
-            <div class="val">${entries.length}</div>
-          </div>
-          <div class="daily-stat-box accent">
-            <div class="lbl">Total Plan Qty</div>
-            <div class="val">${fmt(totalPlanQty)}</div>
-          </div>
-        </div>
-        <div class="bom-table">
-          <div class="bom-daily-table-head">
-            <div style="grid-column: 1 / 3;">Operation Breakdown</div>
-            <div style="text-align:right;">Total Plan Qty</div>
-          </div>
-          ${opRowsHtml}
-        </div>
-      </div>
-    </div>
-  `;
+function renderJobBarcodes() {
+  if (typeof JsBarcode === 'undefined') return;
+  document.querySelectorAll('.jc-barcode-svg[data-barcode]').forEach(svg => {
+    const val = (svg.getAttribute('data-barcode') || '').trim();
+    if (!val) return;
+    try {
+      JsBarcode(svg, val, {
+        format: 'CODE128',
+        width: 1.5,
+        height: 36,
+        displayValue: true,
+        fontSize: 11,
+        margin: 2,
+        background: '#ffffff',
+        lineColor: '#0f172a'
+      });
+    } catch (err) {
+      console.warn('Barcode render error:', err);
+    }
+  });
 }
 
 function renderJobResults() {
-  if (selectedJobCardEntries.length === 0) {
-    jobResultTitle.textContent = activeSearchedJobNo
-      ? `Job ${activeSearchedJobNo} — Select an operation from dropdown`
-      : 'Search Job No & select an Operation';
-    jobResultCount.textContent = '0 cards';
-    jobGrid.innerHTML = `<div class="empty"><div class="icon">🔎</div><p>Search a <b>Job No (SO-ITEM)</b>, choose an <b>Operation</b> from the dropdown, and click <b>Add Card</b>.</p></div>`;
-    jobDailyTotalContainer.innerHTML = '';
+  const opVal = opSelect.value;
+  if (selectedJobsList.length === 0) {
+    jobResultTitle.textContent = 'Enter details above';
+    jobResultCount.textContent = '0 records';
+    jobGrid.innerHTML = `<div class="empty"><div class="icon">🔎</div><p>Start typing a <b>job number (SO-ITEM)</b> above to add one or multiple jobs.</p></div>`;
     return;
   }
 
-  const uniqueJobs = [...new Set(selectedJobCardEntries.map(e => e.jobNo))];
-  jobResultTitle.innerHTML = uniqueJobs.length === 1
-    ? `${esc(uniqueJobs[0])} · <span>${selectedJobCardEntries.length} ${selectedJobCardEntries.length === 1 ? 'Operation' : 'Operations'}</span>`
-    : `${uniqueJobs.length} Jobs · <span>${selectedJobCardEntries.length} Cards</span>`;
-  jobResultCount.textContent = `${selectedJobCardEntries.length} ${selectedJobCardEntries.length === 1 ? 'card' : 'cards'}`;
+  let rows = getAllSelectedJobRows();
+  if (opVal) {
+    rows = rows.filter(r => getJobCardOp(r) === opVal);
+  }
 
-  jobGrid.innerHTML = selectedJobCardEntries.map(entry => {
-    const r = entry.row;
-    const jNo = entry.jobNo;
-    const opName = entry.opName || getJobCardOp(r) || '—';
-    const specs = [
-      ['Customer', r['Customer Name'], false], ['Cable Size', r['Cable Size'], false],
-      ['Conductor', r['Conductor Size'], false], ['Cores', r['Cores'], false],
-      ['OD / Dia', r['OD/Dia'], true], ['Thickness', r['Thickness'], true],
-      ['Colours', r['Colours'], false], ['Length', r['Length'], false]
-    ].filter(([, v]) => v && String(v).trim() !== '' && String(v).trim() !== '-');
+  const labelJobs = selectedJobsList.length === 1
+    ? esc(selectedJobsList[0])
+    : `${selectedJobsList.length} Jobs (${selectedJobsList.map(esc).join(', ')})`;
 
-    const footParts = [];
-    if (r['Drum Details'] && r['Drum Details'].trim() !== '') footParts.push(`<span class="drum">🥁 ${esc(r['Drum Details'])}</span>`);
-    if (r['Plan Qty'] && r['Plan Qty'].trim() !== '') footParts.push(`<span style="color:var(--accent-primary);">📊 Plan: ${esc(r['Plan Qty'])}</span>`);
+  jobResultTitle.innerHTML = `${labelJobs}${opVal ? ` · <span>${esc(opVal)}</span>` : ''}`;
+  jobResultCount.textContent = `${rows.length} ${rows.length === 1 ? 'record' : 'records'}`;
+
+  if (rows.length === 0) {
+    jobGrid.innerHTML = `<div class="empty"><div class="icon">📭</div><p>No matching records found for selected job(s).</p></div>`;
+    return;
+  }
+
+  jobGrid.innerHTML = rows.map(r => {
+    const jNo = getJobCardNo(r);
+    const opDetail = getJobCardOp(r) || '—';
+    const customerName = pickField(r, ['CUSTOMER', 'Customer Name', 'Customer']) || '—';
+    const materialDesc = pickField(r, ['SIZE', 'Cable Size', 'Material Description', 'Description']) || '—';
+    const orderQty = pickField(r, ['QTY', 'Order Qty', 'Plan Qty', 'Quantity']) || '—';
+    const currentOp = pickField(r, ['CURRENT OPERATION', 'CURRENT_OPERATION']) || opDetail;
+    const nextOp = pickField(r, ['NEXT OPERATION', 'NEXT_OPERATION']) || '—';
+    const mesTop = pickField(r, ['MES TOP', 'MES_TOP']);
+    const mesBottom = pickField(r, ['MES BOTTOM', 'MES_BOTTOM']);
+
+    const paramRows = getJobCardParams(r);
+    const paramHtml = paramRows.length > 0
+      ? `<div class="jc-param-table">${paramRows.map(p => `
+          <div class="jc-param-row">
+            <div class="jc-param-h">${esc(p.heading)}</div>
+            <div class="jc-param-d">${esc(p.value)}</div>
+          </div>
+        `).join('')}</div>`
+      : '';
+
+    const hasBarcodes = Boolean(mesTop || mesBottom);
+    const barcodeFootHtml = hasBarcodes ? `
+      <div class="jc-barcode-foot">
+        ${mesTop ? `
+          <div class="jc-barcode-box left">
+            <span class="jc-barcode-lbl">MES TOP</span>
+            <svg class="jc-barcode-svg" data-barcode="${esc(mesTop)}"></svg>
+          </div>
+        ` : '<div></div>'}
+        ${mesBottom ? `
+          <div class="jc-barcode-box right">
+            <span class="jc-barcode-lbl">MES BOTTOM</span>
+            <svg class="jc-barcode-svg" data-barcode="${esc(mesBottom)}"></svg>
+          </div>
+        ` : ''}
+      </div>
+    ` : '';
 
     return `<div class="card">
       <div class="card-head">
         <h3><span class="bullet"></span>${esc(jNo)}</h3>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-          <span class="op-tag">${esc(opName)}</span>
-          <button type="button" class="btn-remove-card no-print" title="Remove Card" onclick="removeSelectedJobEntry('${esc(entry.id)}')">✕</button>
+          <span class="op-tag">${esc(opDetail)}</span>
+          <button type="button" class="btn-remove-card no-print" title="Remove Job ${esc(jNo)}" onclick="removeSelectedJob('${esc(jNo)}')">✕</button>
         </div>
       </div>
-      <div class="specs">${specs.map(([k, v, acc]) => `<div class="spec${acc ? ' accent' : ''}"><div class="k">${esc(k)}</div><div class="v">${acc ? `<span class="chip-val">${esc(v)}</span>` : esc(v)}</div></div>`).join('')}</div>
-      ${footParts.length ? `<div class="card-foot">${footParts.join('')}</div>` : ''}
+      <div class="jc-meta-header">
+        <div class="jc-meta-box">
+          <div class="lbl">Customer Name</div>
+          <div class="val">${esc(customerName)}</div>
+        </div>
+        <div class="jc-meta-box">
+          <div class="lbl">Material Description</div>
+          <div class="val">${esc(materialDesc)}</div>
+        </div>
+        <div class="jc-meta-box qty">
+          <div class="lbl">Order Qty</div>
+          <div class="val">${esc(orderQty)}</div>
+        </div>
+      </div>
+      <div class="jc-ops-banners">
+        <div class="jc-op-banner current">
+          <span class="lbl">Current Operation</span>
+          <span class="val">${esc(currentOp)}</span>
+        </div>
+        <div class="jc-op-banner next">
+          <span class="lbl">Next Operation</span>
+          <span class="val">${esc(nextOp)}</span>
+        </div>
+      </div>
+      ${paramHtml}
+      ${barcodeFootHtml}
     </div>`;
   }).join('');
 
-  renderJobDailySummary(selectedJobCardEntries);
+  renderJobBarcodes();
 }
 
 window.resetJobSearch = function() {
-  activeSearchedJobNo = '';
-  selectedJobCardEntries = [];
+  selectedJobsList = [];
   jobInput.value = '';
   suggestBox.classList.remove('open');
-  opSelect.innerHTML = '<option value="">— Select Job No First —</option>';
+  opSelect.innerHTML = '<option value="">— Add Job First —</option>';
   opSelect.disabled = true;
   renderJobSelectedChips();
   renderJobResults();
 };
 
 jobInput.addEventListener('input', () => {
-  const typed = cleanRefId(jobInput.value);
-  if (typed !== activeSearchedJobNo) {
-    activeSearchedJobNo = '';
-    opSelect.innerHTML = '<option value="">— Select Job No First —</option>';
-    opSelect.disabled = true;
-  }
   renderJobSuggestions(jobInput.value);
 });
-
 jobInput.addEventListener('focus', () => {
   if (jobInput.value.trim() !== '') renderJobSuggestions(jobInput.value);
 });
-
 suggestBox.addEventListener('click', e => {
   const item = e.target.closest('.suggest-item');
   if (!item) return;
-  selectJobNumberForOperations(item.dataset.job);
+  addJobToSelection(item.dataset.job);
 });
-
-document.addEventListener('click', e => {
-  if (!document.getElementById('jobField').contains(e.target)) suggestBox.classList.remove('open');
-});
-
-opSelect.addEventListener('change', () => {
-  if (opSelect.value) {
-    addSelectedJobOperationCard();
-  }
-});
+document.addEventListener('click', e => { if (!document.getElementById('jobField').contains(e.target)) suggestBox.classList.remove('open'); });
+opSelect.addEventListener('change', () => renderJobResults());
 
 document.getElementById('searchBtn').addEventListener('click', async () => {
   if (JOB_DATA.length === 0) await loadJobDataFromCSV();
   const val = cleanRefId(jobInput.value);
   if (!val) {
-    renderJobSuggestions('');
+    if (selectedJobsList.length > 0) renderJobResults();
+    else renderJobSuggestions('');
     return;
   }
-
-  // If this job is already active and an operation is selected, add the card
-  if (activeSearchedJobNo && activeSearchedJobNo.toLowerCase() === val.toLowerCase()) {
-    if (opSelect.value) {
-      addSelectedJobOperationCard();
-    } else {
-      opSelect.focus();
-    }
-    return;
-  }
-
-  // Otherwise resolve the job number and populate operations dropdown
   if (jobMap.has(val)) {
-    selectJobNumberForOperations(val);
+    addJobToSelection(val);
     return;
   }
   const exactCi = allJobNos.find(j => j.toLowerCase() === val.toLowerCase());
   if (exactCi) {
-    selectJobNumberForOperations(exactCi);
+    addJobToSelection(exactCi);
     return;
   }
   const partialMatches = allJobNos.filter(j => j.toLowerCase().includes(val.toLowerCase()));
   if (partialMatches.length === 1) {
-    selectJobNumberForOperations(partialMatches[0]);
+    addJobToSelection(partialMatches[0]);
     return;
   }
   renderJobSuggestions(val);
@@ -7115,11 +7316,8 @@ window.triggerPrint = function(event, mode) {
 
   if (mode === 'job') {
     document.getElementById('pDocTitle').textContent = 'JOB CARD SPECIFICATION';
-    document.getElementById('pTestType').textContent = `Job Cards (${selectedJobCardEntries.length} Selected)`;
+    document.getElementById('pTestType').textContent = `Job Cards (${selectedJobsList.length} Selected)`;
     jobGrid.classList.add('printable-card');
-    if (jobDailyTotalContainer.innerHTML.trim() !== '') {
-      jobDailyTotalContainer.classList.add('printable-card');
-    }
   } else if (mode === 'bom') {
     document.getElementById('pDocTitle').textContent = 'BILL OF MATERIALS (BOM)';
     document.getElementById('pTestType').textContent = `BOM (${selectedBomList.length} Selected)`;
