@@ -1,6 +1,6 @@
 /* Thermocables Portal — Service Worker */
 
-const VERSION      = 'v1.0.4'; // Bump this on every deploy
+const VERSION      = 'v1.0.5'; // Bump this on every deploy
 const SHELL_CACHE  = `tc-shell-${VERSION}`;
 const DATA_CACHE   = `tc-data-${VERSION}`;
 
@@ -48,6 +48,13 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/* ---------- MESSAGE ---------- */
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 /* ---------- FETCH ---------- */
 self.addEventListener('fetch', (event) => {
   const req = event.request;
@@ -56,7 +63,13 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (!url.protocol.startsWith('http')) return;
 
-  // 1. Never intercept Firebase Realtime Database / Auth / Google APIs
+  // 1. Cache Google Fonts CSS & font files
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    event.respondWith(cacheFirst(req, SHELL_CACHE));
+    return;
+  }
+
+  // 2. Never intercept Firebase Realtime Database / Auth / Google APIs
   if (
     url.hostname.includes('firebasedatabase.app') ||
     url.hostname.includes('firebaseio.com') ||
@@ -65,13 +78,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Network-First for CSV / Excel data files
+  // 3. Network-First for CSV / Excel data files
   if (/\.(csv|xlsx)$/i.test(url.pathname)) {
     event.respondWith(networkFirst(req, DATA_CACHE, false));
     return;
   }
 
-  // 3. Network-First for HTML / page navigation
+  // 4. Network-First for HTML / page navigation
   const isHtmlRequest =
     req.mode === 'navigate' ||
     url.pathname.endsWith('/') ||
@@ -83,13 +96,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 4. Network-First for same-origin assets (ensures updated JS/CSS/manifest show immediately)
+  // 5. Network-First for same-origin assets (ensures updated JS/CSS/manifest show immediately)
   if (url.origin === self.location.origin) {
     event.respondWith(networkFirst(req, SHELL_CACHE, false));
     return;
   }
 
-  // 5. Cache-First for external CDN libraries & fonts
+  // 6. Cache-First for external CDN libraries
   event.respondWith(cacheFirst(req, SHELL_CACHE));
 });
 
