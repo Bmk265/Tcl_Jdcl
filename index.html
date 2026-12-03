@@ -3817,6 +3817,25 @@ body.has-offline-banner .app { padding-top: 48px; }
   </div>
 </div>
 
+<!-- Firebase App & Realtime Database (Compat SDK for single-file HTML) -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyB7I7NYRZMZcvUzlbTAlExK2E0J_z_-MKU",
+    authDomain: "tcl-jdcl.firebaseapp.com",
+    databaseURL: "https://tcl-jdcl-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "tcl-jdcl",
+    storageBucket: "tcl-jdcl.firebasestorage.app",
+    messagingSenderId: "442301362943",
+    appId: "1:442301362943:web:2c712397b89b059c5e12ca"
+  };
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+  window.fbDB = firebase.database();
+</script>
+
 <script>
 (function(){
 "use strict";
@@ -3992,6 +4011,9 @@ function loadUsersStore() {
 function saveUsersStore() {
   try {
     localStorage.setItem('tc_users', JSON.stringify(USERS));
+    if (window.fbDB) {
+      window.fbDB.ref('tc_users').set(USERS).catch(err => console.warn('Firebase users sync error:', err));
+    }
   } catch (e) {
     console.warn('Failed to save users:', e);
   }
@@ -4111,6 +4133,13 @@ function renderMaintenanceUI() {
   applyMaintenanceLocks();
 }
 
+function syncMaintenanceToFirebase() {
+  localStorage.setItem('tc_maintenance', JSON.stringify(MAINTENANCE_STATE));
+  if (window.fbDB) {
+    window.fbDB.ref('tc_maintenance').set(MAINTENANCE_STATE).catch(err => console.warn('Firebase maintenance sync error:', err));
+  }
+}
+
 window.enableSelectedMaintenanceScope = function() {
   if (!isAdminUser()) {
     alert('Only Admin can update maintenance mode.');
@@ -4121,7 +4150,7 @@ window.enableSelectedMaintenanceScope = function() {
   if (!key) return;
   if (!MAINTENANCE_STATE[key]) MAINTENANCE_STATE[key] = { active: false, remark: '' };
   MAINTENANCE_STATE[key].active = true;
-  localStorage.setItem('tc_maintenance', JSON.stringify(MAINTENANCE_STATE));
+  syncMaintenanceToFirebase();
   renderMaintenanceUI();
 };
 
@@ -4137,7 +4166,7 @@ window.toggleMaintenanceScope = function(key) {
   if (remarkInput) {
     MAINTENANCE_STATE[key].remark = remarkInput.value;
   }
-  localStorage.setItem('tc_maintenance', JSON.stringify(MAINTENANCE_STATE));
+  syncMaintenanceToFirebase();
   renderMaintenanceUI();
 };
 
@@ -4153,7 +4182,7 @@ window.saveMaintenanceSettings = function() {
       MAINTENANCE_STATE[key].remark = input.value.trim();
     }
   });
-  localStorage.setItem('tc_maintenance', JSON.stringify(MAINTENANCE_STATE));
+  syncMaintenanceToFirebase();
   renderMaintenanceUI();
   alert('Maintenance settings updated.');
 };
@@ -4693,6 +4722,67 @@ window.handleRegister = function() {
   setTimeout(() => completeLogin(username), 450);
 };
 
+/* --- LIVE FIREBASE SYNC LAYER --- */
+let FB_SYNC_INITIALIZED = false;
+function initFirebaseLiveSync() {
+  if (!window.fbDB || FB_SYNC_INITIALIZED) return;
+  FB_SYNC_INITIALIZED = true;
+
+  // 1. Live Users & Module Access
+  window.fbDB.ref('tc_users').on('value', (snap) => {
+    const val = snap.val();
+    if (val) {
+      localStorage.setItem('tc_users', JSON.stringify(val));
+      USERS = loadUsersStore();
+      if (CURRENT_USER && USERS[CURRENT_USER]) {
+        CURRENT_ROLE = USERS[CURRENT_USER].role || '';
+        ALLOWED_VIEWS = sanitizeViews(USERS[CURRENT_USER].views || []);
+        applyAllowedNavigation();
+        renderProfileContactCard();
+      }
+      if (isAdminUser()) renderAdminUserList();
+    } else {
+      window.fbDB.ref('tc_users').set(USERS).catch(() => {});
+    }
+  });
+
+  // 2. Live Maintenance Mode
+  window.fbDB.ref('tc_maintenance').on('value', (snap) => {
+    const val = snap.val();
+    if (val) {
+      localStorage.setItem('tc_maintenance', JSON.stringify(val));
+      MAINTENANCE_STATE = loadMaintenanceState();
+      renderMaintenanceUI();
+    }
+  });
+
+  // 3. Live Promotional Banners
+  window.fbDB.ref('tc_banners').on('value', (snap) => {
+    const val = snap.val() || [];
+    localStorage.setItem('tc_banners', JSON.stringify(val));
+    loadBanners();
+    if (isAdminUser()) renderAdminBanners();
+  });
+
+  // 4. Live Report Header Settings
+  window.fbDB.ref('tc_settings').on('value', (snap) => {
+    const val = snap.val();
+    if (!val) return;
+    if (val.company !== undefined) localStorage.setItem('tc_company', val.company);
+    if (val.dept !== undefined) localStorage.setItem('tc_dept', val.dept);
+    if (val.prep !== undefined) localStorage.setItem('tc_prep', val.prep);
+    if (val.ver !== undefined) localStorage.setItem('tc_ver', val.ver);
+    if (isAdminUser()) loadAdminSettings();
+  });
+
+  // 5. Live Feedback / Issue Reports
+  window.fbDB.ref('tc_feedback').on('value', (snap) => {
+    const val = snap.val() || [];
+    localStorage.setItem('tc_feedback', JSON.stringify(val));
+    renderFeedbackHistory();
+  });
+}
+
 function completeLogin(u) {
   CURRENT_USER = u;
   hideGlobalLoader();
@@ -4721,6 +4811,7 @@ function completeLogin(u) {
 
   MAINTENANCE_STATE = loadMaintenanceState();
   renderMaintenanceUI();
+  initFirebaseLiveSync();
 
   document.getElementById('welcomeName').textContent = userRec.name || CURRENT_ROLE || CURRENT_USER;
   document.getElementById('headerTitle').textContent = 'Thermocables';
@@ -4834,6 +4925,7 @@ window.addEventListener('offline', () => {
 window.handleLogout = function() { localStorage.removeItem('tc_user'); location.reload(); };
 
 window.addEventListener('load', () => {
+  initFirebaseLiveSync();
   document.getElementById('loginUser').addEventListener('input', () => {
     if (loginStep === 2) resetLoginStep();
   });
@@ -4854,10 +4946,17 @@ window.addEventListener('load', () => {
 });
 
 window.saveAdminSettings = function() {
-  localStorage.setItem('tc_company', document.getElementById('setCompany').value);
-  localStorage.setItem('tc_dept', document.getElementById('setDept').value);
-  localStorage.setItem('tc_prep', document.getElementById('setPrepBy').value);
-  localStorage.setItem('tc_ver', document.getElementById('setVerBy').value);
+  const company = document.getElementById('setCompany').value;
+  const dept = document.getElementById('setDept').value;
+  const prep = document.getElementById('setPrepBy').value;
+  const ver = document.getElementById('setVerBy').value;
+  localStorage.setItem('tc_company', company);
+  localStorage.setItem('tc_dept', dept);
+  localStorage.setItem('tc_prep', prep);
+  localStorage.setItem('tc_ver', ver);
+  if (window.fbDB) {
+    window.fbDB.ref('tc_settings').set({ company, dept, prep, ver }).catch(err => console.warn('Firebase settings sync error:', err));
+  }
   alert('Settings Saved Successfully!');
 };
 function loadAdminSettings() {
@@ -4979,7 +5078,11 @@ window.submitFeedback = function() {
   });
 
   try {
-    localStorage.setItem('tc_feedback', JSON.stringify(items.slice(0, 50)));
+    const trimmed = items.slice(0, 50);
+    localStorage.setItem('tc_feedback', JSON.stringify(trimmed));
+    if (window.fbDB) {
+      window.fbDB.ref('tc_feedback').set(trimmed).catch(err => console.warn('Firebase feedback sync error:', err));
+    }
   } catch (e) {
     console.warn('Could not persist feedback:', e);
   }
@@ -5152,6 +5255,9 @@ window.addBanner = async function() {
   BANNERS.push({ id: Date.now(), text, img: imgDataUrl, link, active: true });
   try {
     localStorage.setItem('tc_banners', JSON.stringify(BANNERS));
+    if (window.fbDB) {
+      window.fbDB.ref('tc_banners').set(BANNERS).catch(err => console.warn('Firebase banners sync error:', err));
+    }
   } catch (e) {
     BANNERS.pop();
     alert('Storage full: please remove older banners or use a smaller image.');
@@ -5171,6 +5277,9 @@ window.toggleBanner = function(id) {
   if (b) {
     b.active = !b.active;
     localStorage.setItem('tc_banners', JSON.stringify(BANNERS));
+    if (window.fbDB) {
+      window.fbDB.ref('tc_banners').set(BANNERS).catch(err => console.warn('Firebase banners sync error:', err));
+    }
     renderAdminBanners();
     loadBanners();
   }
@@ -5180,6 +5289,9 @@ window.deleteBanner = function(id) {
   if (!isAdminUser()) return;
   BANNERS = BANNERS.filter(x => x.id !== id);
   localStorage.setItem('tc_banners', JSON.stringify(BANNERS));
+  if (window.fbDB) {
+    window.fbDB.ref('tc_banners').set(BANNERS).catch(err => console.warn('Firebase banners sync error:', err));
+  }
   renderAdminBanners();
   loadBanners();
 };
