@@ -4,10 +4,21 @@
 (function() {
 "use strict";
 
-const { parseCSV, decodeResponseTextSmart, fetchDirectFresh, cleanRefId, pickField, esc, fmt, parseNumSafe } = window.TC_APP.utils;
+const utils = window.TC_APP.utils || {};
+const { parseCSV, decodeResponseTextSmart, fetchDirectFresh, cleanRefId, pickField, esc } = utils;
+const fmt = utils.fmt || (n => {
+  const num = Number(n);
+  if (!Number.isFinite(num)) return '0';
+  return Number.isInteger(num) ? String(num) : num.toFixed(3).replace(/\.?0+$/, '');
+});
+const parseNumSafe = utils.parseNumSafe || (v => {
+  const n = parseFloat(String(v ?? '').replace(/,/g, '').trim());
+  return Number.isFinite(n) ? n : 0;
+});
 
 let BOM_DATA = [];
 let BOM_LOAD_ERROR = '';
+const BOM_PLAN_QTY_MAP = new Map();
 
 function getBomRefNo(r) {
   return cleanRefId(pickField(r, ['SO/ItemNo', 'SO/Item No', 'SO-ITEM', 'SO ITEM', 'INDEX']));
