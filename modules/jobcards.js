@@ -291,18 +291,25 @@ function renderJobResults() {
       : '';
 
     const hasBarcodes = Boolean(mesTop || mesBottom);
+    const hasBothBarcodes = Boolean(mesTop && mesBottom);
     const barcodeFootHtml = hasBarcodes ? `
-      <div class="jc-barcode-foot">
+      <div class="jc-barcode-foot${hasBothBarcodes ? ' dual-mode' : ''}">
         ${mesTop ? `
-          <div class="jc-barcode-box">
-            <span class="jc-barcode-lbl">MES TOP</span>
-            <svg class="jc-barcode-svg" data-barcode="${esc(mesTop)}"></svg>
+          <div class="jc-barcode-box${hasBothBarcodes ? ' is-active' : ''}" data-side="TOP" role="${hasBothBarcodes ? 'button' : 'group'}" tabindex="${hasBothBarcodes ? '0' : '-1'}" aria-label="MES TOP Barcode">
+            <span class="jc-barcode-lbl">MES TOP ${hasBothBarcodes ? '<span class="jc-scan-badge">READY TO SCAN</span>' : ''}</span>
+            <div class="jc-barcode-stage">
+              <svg class="jc-barcode-svg" data-barcode="${esc(mesTop)}"></svg>
+              ${hasBothBarcodes ? `<div class="jc-barcode-mask"><span>Tap to Unmask &amp; Scan</span></div>` : ''}
+            </div>
           </div>
         ` : ''}
         ${mesBottom ? `
-          <div class="jc-barcode-box">
-            <span class="jc-barcode-lbl">MES BOTTOM</span>
-            <svg class="jc-barcode-svg" data-barcode="${esc(mesBottom)}"></svg>
+          <div class="jc-barcode-box${hasBothBarcodes ? ' is-masked' : ''}" data-side="BOTTOM" role="${hasBothBarcodes ? 'button' : 'group'}" tabindex="${hasBothBarcodes ? '0' : '-1'}" aria-label="MES BOTTOM Barcode">
+            <span class="jc-barcode-lbl">MES BOTTOM ${hasBothBarcodes ? '<span class="jc-scan-badge">READY TO SCAN</span>' : ''}</span>
+            <div class="jc-barcode-stage">
+              <svg class="jc-barcode-svg" data-barcode="${esc(mesBottom)}"></svg>
+              ${hasBothBarcodes ? `<div class="jc-barcode-mask"><span>Tap to Unmask &amp; Scan</span></div>` : ''}
+            </div>
           </div>
         ` : ''}
       </div>
@@ -344,6 +351,20 @@ function renderJobResults() {
 
   renderJobBarcodes();
 }
+
+/* Toggle active/masked barcode when both MES TOP & MES BOTTOM are present */
+jobGrid.addEventListener('click', e => {
+  const clickedBox = e.target.closest('.jc-barcode-foot.dual-mode .jc-barcode-box');
+  if (!clickedBox) return;
+  const foot = clickedBox.closest('.jc-barcode-foot');
+  if (!foot) return;
+
+  foot.querySelectorAll('.jc-barcode-box').forEach(box => {
+    const isTarget = box === clickedBox;
+    box.classList.toggle('is-active', isTarget);
+    box.classList.toggle('is-masked', !isTarget);
+  });
+});
 
 window.resetJobSearch = function() {
   selectedJobNo = '';
