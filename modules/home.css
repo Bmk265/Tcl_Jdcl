@@ -1,1 +1,129 @@
+/* HOME MODULE STYLES */
+/* --- HOME DASHBOARD --- */
+.dashboard-hero {
+  background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 65%, #0369a1 100%);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  color: #ffffff;
+  margin-bottom: 22px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.dashboard-hero::before {
+  content: '';
+  position: absolute;
+  top: -45%;
+  right: -15%;
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.34) 0%, transparent 65%);
+  pointer-events: none;
+}
+.dash-greeting {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #bae6fd;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+.dash-name {
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  margin-bottom: 8px;
+  color: #ffffff;
+}
+.dash-date {
+  font-size: 0.84rem;
+  color: #e0f2fe;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
 
+.section-title {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  margin: 22px 0 12px 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.k-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.k-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  padding: 15px 16px;
+  border: 1px solid var(--border-light);
+  border-left: 4px solid var(--accent-primary);
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth), border-color 0.2s ease;
+}
+.k-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+  border-color: #7dd3fc;
+  border-left-color: var(--accent-primary);
+}
+.k-card:active {
+  transform: scale(0.99);
+}
+.k-card.k-lean { border-left-color: #f59e0b; }
+.k-card.k-std { border-left-color: #10b981; }
+.k-card.k-formula { border-left-color: #8b5cf6; }
+.k-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  background: var(--bg-app);
+  border: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+.k-content {
+  flex: 1;
+  min-width: 0;
+}
+.k-content h4 {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k-content p {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k-arrow {
+  color: #64748b;
+  font-size: 1.25rem;
+  font-weight: 600;
+  flex-shrink: 0;
+  transition: transform 0.2s var(--ease-smooth), color 0.2s ease;
+}
+.k-card:hover .k-arrow {
+  transform: translateX(3px);
+  color: var(--text-primary);
+}

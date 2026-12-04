@@ -1,0 +1,424 @@
+/* ==========================================================
+   DRUM REQ MODULE — Independent Sandbox
+   ========================================================== */
+(function() {
+"use strict";
+
+const { parseCSV, decodeResponseTextSmart, fetchDirectFresh, cleanRefId, pickField, parseExcelBuffer, esc, fmt, parseNumSafe } = window.TC_APP.utils;
+
+let DRUM_DATA = [];
+let DRUM_LOAD_ERROR = '';
+
+function getDrumRefNo(r) {
+  return cleanRefId(pickField(r, ['Job No / Item No', 'JOB NO / ITEM NO', 'Job No', 'JOB NO', 'Item No', 'SO-ITEM', 'SO/ItemNo']));
+}
+
+function normalizeDrumRow(raw) {
+  return {
+    'Job No / Item No': getDrumRefNo(raw),
+    'Customer Name':    pickField(raw, ['Customer Name', 'Customer', 'Client', 'Party Name']),
+    'Cable Size':       pickField(raw, ['Cable Size', 'Size', 'Description', 'Cable Description', 'Item Description']),
+    'Order Qty':        pickField(raw, ['Order Qty', 'OrderQty', 'Qty', 'Quantity', 'Total Qty', 'Plan Qty']),
+    'Drum Size':        pickField(raw, ['Drum Size', 'DrumSize', 'Drum', 'Drum Type', 'Size of Drum', 'OPERATION']),
+    'Drums Qty':        pickField(raw, ['Drums Qty', 'DrumsQty', 'Drum Qty', 'No of Drums', 'Drums', 'Count'])
+  };
+}
+
+async function loadDrumDataFromFile() {
+  DRUM_LOAD_ERROR = '';
+  const candidates = ['drums.csv', 'D.Xlsx', 'd.xlsx', 'drums.xlsx', 'drum.csv'];
+  let loadedRaw = null;
+  let lastErr = '';
+
+  for (const fileName of candidates) {
+    try {
+      const res = await fetchDirectFresh(fileName);
+      if (!res.ok) {
+        lastErr = `HTTP ${res.status} (${fileName})`;
+        continue;
+      }
+      if (fileName.toLowerCase().endsWith('.xlsx')) {
+        const buf = await res.arrayBuffer();
+        const rows = parseExcelBuffer(buf);
+        if (rows && rows.length > 0) {
+          loadedRaw = rows;
+          break;
+        }
+      } else {
+        const text = await decodeResponseTextSmart(res);
+        if (text && !text.trim().startsWith('<!DOCTYPE') && !text.trim().startsWith('<html')) {
+          const rows = parseCSV(text);
+          if (rows && rows.length > 0) {
+            loadedRaw = rows;
+            break;
+          }
+        }
+      }
+    } catch (err) {
+      lastErr = err.message || 'Network error';
+    }
+  }
+
+  if (loadedRaw && loadedRaw.length > 0) {
+    DRUM_DATA = loadedRaw.map(normalizeDrumRow);
+    buildDrumIndex();
+    if (allDrumJobs.length === 0) {
+      const sampleCols = Object.keys(loadedRaw[0]).slice(0, 4).join(', ');
+      DRUM_LOAD_ERROR = `Loaded ${loadedRaw.length} rows, but missing "Job No / Item No" / "JOB NO" column (Found: ${sampleCols})`;
+    }
+  } else {
+    DRUM_DATA = [];
+    buildDrumIndex();
+    DRUM_LOAD_ERROR = `Unable to load Drum Req file (D.Xlsx / drums.csv). ${lastErr}`;
+  }
+}
+
+/* --- DRUM REQ MODULE (Job No / Item No AS JOB NUMBER + MULTI-JOB + DAILY TOTAL) --- */
+const drumMap = new Map();
+let allDrumJobs = [];
+let selectedDrumList = [];
+
+function buildDrumIndex() {
+  drumMap.clear();
+  for (const r of DRUM_DATA) {
+    const j = getDrumRefNo(r);
+    if (!j) continue;
+    if (!drumMap.has(j)) drumMap.set(j, []);
+    drumMap.get(j).push(r);
+  }
+  allDrumJobs = [...drumMap.keys()].sort();
+}
+
+const drumInput = document.getElementById('drumInput'),
+      drumSuggestBox = document.getElementById('drumSuggestBox'),
+      drumGrid = document.getElementById('drumGrid'),
+      drumResultTitle = document.getElementById('drumResultTitle'),
+      drumResultCount = document.getElementById('drumResultCount'),
+      drumSelectedPanel = document.getElementById('drumSelectedPanel'),
+      drumSelectedTitle = document.getElementById('drumSelectedTitle'),
+      drumChipList = document.getElementById('drumChipList'),
+      drumDailyTotalContainer = document.getElementById('drumDailyTotalContainer');
+
+function renderDrumSuggestions(q) {
+  if (DRUM_DATA.length === 0) {
+    const msg = DRUM_LOAD_ERROR || 'Loading Drum Req data... Please wait or click Reload Latest.';
+    drumSuggestBox.innerHTML = `<div class="suggest-empty">${esc(msg)}</div>`;
+    drumSuggestBox.classList.add('open');
+    return;
+  }
+  const query = cleanRefId(q).toLowerCase();
+  if (!query) {
+    drumSuggestBox.classList.remove('open');
+    return;
+  }
+  const matches = allDrumJobs.filter(j => j.toLowerCase().includes(query)).slice(0, 60);
+  if (matches.length === 0) {
+    drumSuggestBox.innerHTML = `<div class="suggest-empty">No matching Job No / Item No found</div>`;
+  } else {
+    const hint = `<div class="suggest-hint">Click to add to Drum Req</div>`;
+    drumSuggestBox.innerHTML = hint + matches.map(j => {
+      const count = drumMap.get(j).length;
+      const alreadyAdded = selectedDrumList.includes(j);
+      return `<div class="suggest-item" data-drumjob="${esc(j)}"><span>${esc(j)}</span><span class="meta">${alreadyAdded ? '✓ Added' : `${count} ${count === 1 ? 'drum' : 'drums'}`}</span></div>`;
+    }).join('');
+  }
+  drumSuggestBox.classList.add('open');
+}
+
+function renderDrumSelectedChips() {
+  if (selectedDrumList.length === 0) {
+    drumSelectedPanel.style.display = 'none';
+    drumChipList.innerHTML = '';
+    return;
+  }
+  drumSelectedPanel.style.display = 'block';
+  drumSelectedTitle.textContent = `Selected Jobs (${selectedDrumList.length})`;
+  drumChipList.innerHTML = selectedDrumList.map(j => `
+    <span class="multi-chip">
+      <span>${esc(j)}</span>
+      <button type="button" class="multi-chip-remove" title="Remove ${esc(j)}" onclick="removeSelectedDrumJob('${esc(j)}')">✕</button>
+    </span>
+  `).join('');
+}
+
+function addDrumJobToSelection(jobNo) {
+  const cleanJob = cleanRefId(jobNo);
+  if (!cleanJob || !drumMap.has(cleanJob)) return false;
+  if (!selectedDrumList.includes(cleanJob)) {
+    selectedDrumList.push(cleanJob);
+  }
+  drumInput.value = '';
+  drumSuggestBox.classList.remove('open');
+  renderDrumSelectedChips();
+  renderDrumResults();
+  return true;
+}
+
+window.removeSelectedDrumJob = function(jobNo) {
+  selectedDrumList = selectedDrumList.filter(j => j !== jobNo);
+  renderDrumSelectedChips();
+  if (selectedDrumList.length === 0) {
+    resetDrumSearch();
+    return;
+  }
+  renderDrumResults();
+};
+
+function renderDrumDailyTotal() {
+  if (selectedDrumList.length === 0) {
+    drumDailyTotalContainer.innerHTML = '';
+    return;
+  }
+
+  let grandTotalOrderQty = 0;
+  let grandTotalDrums = 0;
+  const drumSizeBreakdown = new Map();
+
+  selectedDrumList.forEach(jobNo => {
+    const rows = drumMap.get(jobNo) || [];
+    if (rows.length === 0) return;
+
+    const firstRow = rows[0];
+    grandTotalOrderQty += parseNumSafe(firstRow['Order Qty']);
+
+    rows.forEach(r => {
+      const dSize = (r['Drum Size'] || 'Unspecified Drum').trim() || 'Unspecified Drum';
+      const dQty = parseNumSafe(r['Drums Qty']);
+      grandTotalDrums += dQty;
+      drumSizeBreakdown.set(dSize, (drumSizeBreakdown.get(dSize) || 0) + dQty);
+    });
+  });
+
+  if (drumSizeBreakdown.size === 0) {
+    drumDailyTotalContainer.innerHTML = '';
+    return;
+  }
+
+  const sizeRowsHtml = [...drumSizeBreakdown.entries()].map(([size, qty]) => `
+    <div class="drum-req-row">
+      <div>${esc(size)}</div>
+      <div>${fmt(qty)}</div>
+    </div>
+  `).join('');
+
+  drumDailyTotalContainer.innerHTML = `
+    <div class="daily-total-card">
+      <div class="daily-total-head">
+        <h3>📊 Daily Total — Drum Requirement</h3>
+        <span class="daily-total-badge">${selectedDrumList.length} Job(s)</span>
+      </div>
+      <div class="daily-total-body">
+        <div class="daily-total-grid">
+          <div class="daily-stat-box">
+            <div class="lbl">Selected Jobs</div>
+            <div class="val">${selectedDrumList.length}</div>
+          </div>
+          <div class="daily-stat-box">
+            <div class="lbl">Total Order Qty</div>
+            <div class="val">${fmt(grandTotalOrderQty)}</div>
+          </div>
+          <div class="daily-stat-box accent">
+            <div class="lbl">Total Drums</div>
+            <div class="val">${fmt(grandTotalDrums)}</div>
+          </div>
+        </div>
+        <div class="drum-req-table">
+          <div class="drum-req-head">
+            <div>Drum Size</div>
+            <div>Total Drums Qty</div>
+          </div>
+          ${sizeRowsHtml}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderDrumResults() {
+  if (selectedDrumList.length === 0) {
+    drumResultTitle.textContent = 'Enter Job No / Item No above';
+    drumResultCount.textContent = '0 records';
+    drumGrid.innerHTML = `<div class="empty"><div class="icon">🥁</div><p>Start typing a <b>Job No / Item No</b> above to add one or multiple jobs.</p></div>`;
+    drumDailyTotalContainer.innerHTML = '';
+    return;
+  }
+
+  let totalRecords = 0;
+  const cardsHtml = selectedDrumList.map(jobNo => {
+    const rows = drumMap.get(jobNo) || [];
+    if (rows.length === 0) return '';
+    totalRecords += rows.length;
+
+    const firstRow = rows[0];
+    const customerName = firstRow['Customer Name'] || '—';
+    const cableSize = firstRow['Cable Size'] || '—';
+    const orderQty = firstRow['Order Qty'] || '—';
+
+    let totalDrums = 0;
+    const drumRowsHtml = rows.map(r => {
+      const dSize = r['Drum Size'] || '—';
+      const dQtyNum = parseNumSafe(r['Drums Qty']);
+      totalDrums += dQtyNum;
+      return `
+        <div class="drum-req-row">
+          <div>${esc(dSize)}</div>
+          <div>${esc(r['Drums Qty'] || '0')}</div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="card" style="margin-bottom: 14px;">
+        <div class="card-head">
+          <h3><span class="bullet"></span>${esc(jobNo)}</h3>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <span class="op-tag">DRUM REQUIREMENT</span>
+            <button type="button" class="btn-remove-card no-print" title="Remove ${esc(jobNo)}" onclick="removeSelectedDrumJob('${esc(jobNo)}')">✕</button>
+          </div>
+        </div>
+        <div style="padding: 14px 16px;">
+          <div class="drum-summary-boxes">
+            <div class="drum-info-box">
+              <div class="lbl">Customer Name</div>
+              <div class="val">${esc(customerName)}</div>
+            </div>
+            <div class="drum-info-box">
+              <div class="lbl">Cable Size</div>
+              <div class="val">${esc(cableSize)}</div>
+            </div>
+            <div class="drum-info-box highlight">
+              <div class="lbl">Order Qty</div>
+              <div class="val">${esc(orderQty)}</div>
+            </div>
+          </div>
+
+          <div class="drum-req-table">
+            <div class="drum-req-head">
+              <div>Drum Size</div>
+              <div>Drums Qty</div>
+            </div>
+            ${drumRowsHtml}
+          </div>
+        </div>
+        <div class="drum-total-foot">
+          <span>Total Drums Required</span>
+          <span class="total-val">${fmt(totalDrums)}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const labelTitle = selectedDrumList.length === 1
+    ? esc(selectedDrumList[0])
+    : `${selectedDrumList.length} Jobs (${selectedDrumList.map(esc).join(', ')})`;
+
+  drumResultTitle.innerHTML = labelTitle;
+  drumResultCount.textContent = `${totalRecords} ${totalRecords === 1 ? 'record' : 'records'}`;
+
+  if (!cardsHtml.trim()) {
+    drumGrid.innerHTML = `<div class="empty"><div class="icon">📭</div><p>No matching Drum Requirement found.</p></div>`;
+    drumDailyTotalContainer.innerHTML = '';
+    return;
+  }
+
+  drumGrid.innerHTML = cardsHtml;
+  renderDrumDailyTotal();
+}
+
+window.resetDrumSearch = function() {
+  selectedDrumList = [];
+  drumInput.value = '';
+  drumSuggestBox.classList.remove('open');
+  renderDrumSelectedChips();
+  renderDrumResults();
+};
+
+drumInput.addEventListener('input', () => {
+  renderDrumSuggestions(drumInput.value);
+});
+drumInput.addEventListener('focus', () => {
+  if (drumInput.value.trim() !== '') renderDrumSuggestions(drumInput.value);
+});
+drumSuggestBox.addEventListener('click', e => {
+  const item = e.target.closest('.suggest-item');
+  if (!item) return;
+  addDrumJobToSelection(item.dataset.drumjob);
+});
+document.addEventListener('click', e => { if (!document.getElementById('drumField').contains(e.target)) drumSuggestBox.classList.remove('open'); });
+
+document.getElementById('drumSearchBtn').addEventListener('click', async () => {
+  if (DRUM_DATA.length === 0) await loadDrumDataFromFile();
+  const val = cleanRefId(drumInput.value);
+  if (!val) {
+    if (selectedDrumList.length > 0) renderDrumResults();
+    else renderDrumSuggestions('');
+    return;
+  }
+  if (drumMap.has(val)) {
+    addDrumJobToSelection(val);
+    return;
+  }
+  const exactCi = allDrumJobs.find(j => j.toLowerCase() === val.toLowerCase());
+  if (exactCi) {
+    addDrumJobToSelection(exactCi);
+    return;
+  }
+  const partialMatches = allDrumJobs.filter(j => j.toLowerCase().includes(val.toLowerCase()));
+  if (partialMatches.length === 1) {
+    addDrumJobToSelection(partialMatches[0]);
+    return;
+  }
+  renderDrumSuggestions(val);
+});
+
+document.getElementById('drumResetBtn').addEventListener('click', resetDrumSearch);
+drumInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    document.getElementById('drumSearchBtn').click();
+  }
+});
+
+
+window.TC_APP.registerModule('drumreq', {
+  label: 'Drum Req Module',
+  navId: 'nav-drumreq',
+  viewId: 'view-drumreq',
+  noticeId: 'drumreqMaintenanceNotice',
+  wrapId: 'drumreqContentWrap',
+  onInit(app) {
+    app.on('auth:login', ({ allowedViews, isAdmin }) => {
+      if ((allowedViews.includes('drumreq') || isAdmin) && DRUM_DATA.length === 0) {
+        loadDrumDataFromFile();
+      }
+    });
+    app.on('auth:updated', ({ allowedViews, prevViews }) => {
+      if (!prevViews.includes('drumreq') && allowedViews.includes('drumreq') && DRUM_DATA.length === 0) {
+        loadDrumDataFromFile();
+      }
+    });
+    app.on('admin:userSaved', ({ views }) => {
+      if (views && views.includes('drumreq') && DRUM_DATA.length === 0) {
+        loadDrumDataFromFile();
+      }
+    });
+  },
+  onActivate() {
+    if (DRUM_DATA.length === 0) {
+      loadDrumDataFromFile();
+    }
+  },
+  onPrint() {
+    const els = [drumGrid];
+    if (drumDailyTotalContainer && drumDailyTotalContainer.innerHTML.trim() !== '') {
+      els.push(drumDailyTotalContainer);
+    }
+    return {
+      title: 'DRUM REQUIREMENT SHEET',
+      subtitle: `Drum Req (${selectedDrumList.length} Selected)`,
+      printElements: els
+    };
+  }
+});
+
+})();

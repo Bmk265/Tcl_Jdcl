@@ -1,0 +1,229 @@
+/* JOB CARDS MODULE STYLES */
+/* --- JOB CARD ENHANCED LAYOUT (BANNERS, TABLE PARAMS, CENTERED BARCODES) --- */
+.jc-meta-header {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+@media (min-width: 480px) {
+  .jc-meta-header {
+    grid-template-columns: 1.3fr 1.5fr 0.9fr;
+  }
+}
+.jc-meta-box {
+  background: var(--bg-app);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 8px 11px;
+}
+.jc-meta-box .lbl {
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+.jc-meta-box .val {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  word-break: break-word;
+  line-height: 1.3;
+}
+.jc-meta-box.qty .val {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--accent-primary);
+  font-weight: 800;
+}
+
+.jc-ops-banners {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--bg-app);
+  border-bottom: 1px solid var(--border-subtle);
+}
+@media (min-width: 480px) {
+  .jc-ops-banners {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.jc-op-banner {
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.jc-op-banner.current {
+  background: var(--success-bg);
+  border: 1.5px solid var(--success-border);
+  color: var(--success-text);
+}
+.jc-op-banner.next {
+  background: var(--warning-bg);
+  border: 1.5px solid var(--warning-border);
+  color: var(--warning-text);
+}
+.jc-op-banner .lbl {
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.85;
+}
+.jc-op-banner .val {
+  font-size: 0.86rem;
+  font-weight: 800;
+  word-break: break-word;
+}
+
+/* Aligned Table for Process Details & Specification Values */
+.jc-spec-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--bg-surface);
+}
+.jc-spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.jc-spec-table thead th {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 0.56rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 8px 10px;
+  border-bottom: 1.5px solid var(--border-light);
+}
+.jc-spec-table thead th:first-child {
+  text-align: left;
+  width: 38%;
+  border-right: 1px solid var(--border-light);
+}
+.jc-spec-table thead th:last-child {
+  text-align: left;
+  width: 62%;
+}
+.jc-spec-table tbody tr {
+  border-bottom: 1px solid var(--border-subtle);
+}
+.jc-spec-table tbody tr:last-child {
+  border-bottom: none;
+}
+.jc-spec-table tbody tr:nth-child(even) {
+  background: #f0f9ff;
+}
+.jc-spec-table tbody td {
+  padding: 7px 10px;
+  vertical-align: middle;
+  word-break: break-word;
+  line-height: 1.32;
+}
+.jc-spec-table tbody td.jc-param-h {
+  text-align: left;
+  font-size: 0.56rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-secondary);
+  border-right: 1px solid var(--border-subtle);
+}
+.jc-spec-table tbody td.jc-param-d {
+  text-align: left;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+/* Bottom Middle Aligned Barcodes */
+.jc-barcode-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 24px;
+  padding: 14px 16px;
+  background: var(--bg-app);
+  border-top: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+  text-align: center;
+}
+.jc-barcode-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+}
+.jc-barcode-lbl {
+  font-size: 0.64rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  text-align: center;
+}
+.jc-barcode-box svg {
+  max-width: 100%;
+  height: 44px;
+  background: #ffffff;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-light);
+}
+@media print {
+  .jc-meta-header {
+    display: grid !important;
+    grid-template-columns: 1.3fr 1.5fr 0.9fr !important;
+  }
+  .jc-meta-box {
+    border: 1px solid #000 !important;
+    background: #fff !important;
+  }
+  .jc-meta-box * { color: #000 !important; }
+  .jc-ops-banners {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    background: #fff !important;
+    border-bottom: 1px solid #000 !important;
+  }
+  .jc-op-banner {
+    border: 1px solid #000 !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .jc-spec-table thead th {
+    background: #f3f4f6 !important;
+    color: #000 !important;
+    border-bottom: 1px solid #000 !important;
+  }
+  .jc-spec-table thead th:first-child,
+  .jc-spec-table tbody td.jc-param-h {
+    border-right: 1px solid #000 !important;
+  }
+  .jc-spec-table tbody tr {
+    border-bottom: 1px solid #000 !important;
+    background: #fff !important;
+  }
+  .jc-spec-table tbody td { color: #000 !important; }
+  .jc-barcode-foot {
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+    gap: 28px !important;
+    border-top: 1px solid #000 !important;
+    background: #fff !important;
+  }
+  .jc-barcode-box svg {
+    border: none !important;
+  }
+}

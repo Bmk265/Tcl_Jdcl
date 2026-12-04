@@ -1,0 +1,255 @@
+/* QC CALCULATOR MODULE STYLES */
+
+/* --- QC CALCULATOR & TAB TRANSITIONS --- */
+.qc-tabs-wrapper {
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  padding: 6px;
+  margin-bottom: 18px;
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-xs);
+}
+.qc-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+@media (min-width: 520px) {
+  .qc-tabs {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+.qc-tab-btn {
+  padding: 9px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 700;
+  font-size: 0.75rem;
+  cursor: pointer;
+  text-align: center;
+  transition:
+    transform 0.22s var(--ease-spring),
+    background-color 0.2s var(--ease-smooth),
+    color 0.2s var(--ease-smooth),
+    box-shadow 0.2s var(--ease-smooth);
+}
+.qc-tab-btn:hover {
+  background: var(--bg-app);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+.qc-tab-btn.active {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.26);
+  transform: scale(1.01);
+}
+
+.cr-mode-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--bg-app);
+  padding: 5px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  margin-bottom: 16px;
+}
+.cr-mode-btn {
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 800;
+  font-size: 0.8rem;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s var(--ease-smooth);
+}
+.cr-mode-btn:hover {
+  color: var(--text-primary);
+}
+.cr-mode-btn.active {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.24);
+}
+.cr-subpanel {
+  display: none;
+}
+.cr-subpanel.active {
+  display: block;
+}
+
+.qc-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 18px;
+  display: none;
+}
+.qc-card.active {
+  display: block;
+  animation: qcTabEnter 0.28s var(--ease-smooth) both;
+}
+@keyframes qcTabEnter {
+  from {
+    opacity: 0;
+    transform: translateX(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+.qc-card-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.input-group label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.input-group label span.unit-hint {
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.input-group input, .input-group select {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-light);
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--bg-app);
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.input-group input:focus, .input-group select:focus {
+  border-color: var(--accent-primary);
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.14);
+}
+
+.result-section {
+  background: var(--bg-app);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.result-title-bar {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--border-light);
+  padding-bottom: 8px;
+}
+.result-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 15px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  background: var(--bg-surface);
+  gap: 12px;
+}
+.result-card.primary {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+.result-card.success {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+}
+.result-card.purple {
+  background: var(--purple-bg);
+  border-color: var(--purple-border);
+}
+.result-card.warning {
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
+}
+.result-card .label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.result-card .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.22rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+.result-card .unit {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-left: 4px;
+}
+
+.btn-print {
+  background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
+  color: #ffffff;
+  border: none;
+  padding: 13px 18px;
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+  transition: transform 0.18s var(--ease-smooth), box-shadow 0.18s ease;
+}
+.btn-print:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.24);
+}
+.btn-print:active {
+  transform: scale(0.99);
+}
+
+
+@media print {
+  .result-section { border: none !important; padding: 0 !important; margin-bottom: 15px !important;}
+  .result-card { border: 1px solid #000 !important; background: #fff !important; color: #000 !important; margin-bottom: 10px !important; border-radius: 0 !important; padding: 10px !important;}
+  .result-card * { color: #000 !important; }
+  .result-title-bar { border: none !important; border-bottom: 1px solid #000 !important; color: #000 !important; padding-bottom: 5px !important; margin-bottom: 5px !important;}
+}
