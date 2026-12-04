@@ -1,133 +1,122 @@
-// ============================================================================
-// CONFIGURATION
-// Bump CACHE_VERSION whenever you deploy updates to force a cache refresh
-// ============================================================================
-const CACHE_VERSION = 'v1.0.0';
-const STATIC_CACHE = `app-static-${CACHE_VERSION}`;
-const DYNAMIC_CACHE = `app-dynamic-${CACHE_VERSION}`;
+/* Thermocables Portal — Service Worker */
 
-// Core files to pre-cache during installation
-// Adjust paths if your app is hosted in a GitHub Pages subfolder (e.g., '/repo-name/index.html')
-const PRECACHE_ASSETS = [
+const VERSION      = 'v1.0.2';
+const SHELL_CACHE  = `tc-shell-${VERSION}`;
+const DATA_CACHE   = `tc-data-${VERSION}`;
+
+const SHELL_URLS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './core/core.css',
+  './core/core.js',
+  './modules/home.css',
+  './modules/home.js',
+  './modules/jobcards.css',
+  './modules/jobcards.js',
+  './modules/bom.css',
+  './modules/bom.js',
+  './modules/drumreq.css',
+  './modules/drumreq.js',
+  './modules/qccalc.css',
+  './modules/qccalc.js',
+  './modules/gatepass.css',
+  './modules/gatepass.js',
+  'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+  'https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js'
 ];
 
-// External domains to bypass caching completely (e.g., Firebase Realtime DB, APIs)
-const BYPASS_DOMAINS = [
-  'firebaseio.com',
-  'googleapis.com',
-  'firestore.googleapis.com',
-  'identitytoolkit.googleapis.com',
-  'securetoken.googleapis.com'
-];
-
-// ============================================================================
-// 1. INSTALL EVENT: Pre-cache core app shell
-// ============================================================================
+/* ---------- INSTALL ---------- */
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(STATIC_CACHE)
-      .then((cache) => {
-        console.log('[SW] Pre-caching core assets');
-        return cache.addAll(PRECACHE_ASSETS);
-      })
-      .then(() => self.skipWaiting()) // Activate immediately without waiting for tab close
+    (async () => {
+      const cache = await caches.open(SHELL_CACHE);
+      await Promise.all(
+        SHELL_URLS.map(url =>
+          cache.add(url).catch(err => console.warn('[SW] Precache failed:', url, err.message))
+        )
+      );
+      await self.skipWaiting();
+    })()
   );
 });
 
-// ============================================================================
-// 2. ACTIVATE EVENT: Clean up old caches
-// ============================================================================
+/* ---------- ACTIVATE ---------- */
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((cacheNames) => {
-        return Promise.all(
-          cacheNames.map((cacheName) => {
-            if (cacheName !== STATIC_CACHE && cacheName !== DYNAMIC_CACHE) {
-              console.log('[SW] Deleting outdated cache:', cacheName);
-              return caches.delete(cacheName);
-            }
-          })
-        );
-      })
-      .then(() => self.clients.claim()) // Take control of all open clients immediately
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter(k => k !== SHELL_CACHE && k !== DATA_CACHE)
+          .map(k => caches.delete(k))
+      );
+      await self.clients.claim();
+    })()
   );
 });
 
-// ============================================================================
-// 3. FETCH EVENT: Smart routing strategies
-// ============================================================================
+/* ---------- FETCH ---------- */
 self.addEventListener('fetch', (event) => {
-  const { request } = event;
-  const url = new URL(request.url);
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (!url.protocol.startsWith('http')) return;
 
-  // Skip non-GET requests (POST, PUT, DELETE, etc.) and browser extensions
-  if (request.method !== 'GET' || !url.protocol.startsWith('http')) {
+  if (/\/data\.csv$/i.test(url.pathname) || /\/bom\.csv$/i.test(url.pathname) || /\.xlsx?$/i.test(url.pathname)) {
+    event.respondWith(networkFirst(req, DATA_CACHE));
     return;
   }
 
-  // Bypass service worker for live database/API calls (let Firebase SDK handle offline sync)
-  if (BYPASS_DOMAINS.some((domain) => url.hostname.includes(domain))) {
+  if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
+    event.respondWith(networkFirst(req, SHELL_CACHE));
     return;
   }
 
-  // STRATEGY A: Network-First for HTML / Navigation requests
-  // Ensures users always see the latest deployed code when online, falling back to cache offline
-  if (request.mode === 'navigate' || request.headers.get('accept')?.includes('text/html')) {
-    event.respondWith(
-      fetch(request)
-        .then((networkResponse) => {
-          const responseClone = networkResponse.clone();
-          caches.open(STATIC_CACHE).then((cache) => {
-            cache.put(request, responseClone);
-          });
-          return networkResponse;
-        })
-        .catch(() => {
-          return caches.match(request).then((cachedResponse) => {
-            return cachedResponse || caches.match('./index.html');
-          });
-        })
-    );
+  if (url.origin === self.location.origin) {
+    event.respondWith(staleWhileRevalidate(req, SHELL_CACHE));
     return;
   }
 
-  // STRATEGY B: Cache-First (with Network Fallback) for static assets (JS, CSS, Images, CDNs)
-  event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
+  event.respondWith(cacheFirst(req, SHELL_CACHE));
+});
 
-      return fetch(request)
-        .then((networkResponse) => {
-          // Only cache valid responses
-          if (!networkResponse || networkResponse.status !== 200 || networkResponse.type === 'error') {
-            return networkResponse;
-          }
+/* ---------- STRATEGIES ---------- */
+async function networkFirst(req, cacheName) {
+  const cache = await caches.open(cacheName);
+  const cacheKey = new Request(req.url.split('?')[0], { method: 'GET' });
+  try {
+    const fresh = await fetch(cacheKey, { cache: 'no-store' });
+    if (fresh.ok) await cache.put(cacheKey, fresh.clone());
+    return fresh;
+  } catch (err) {
+    const cached = await cache.match(cacheKey);
+    if (cached) return cached;
+    return new Response('Offline', { status: 503 });
+  }
+}
 
-          const responseClone = networkResponse.clone();
-          caches.open(DYNAMIC_CACHE).then((cache) => {
-            cache.put(request, responseClone);
-          });
-
-          return networkResponse;
-        })
-        .catch((err) => {
-          console.warn('[SW] Network fetch failed and no cache available for:', request.url);
-        });
+async function staleWhileRevalidate(req, cacheName) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(req);
+  const networkPromise = fetch(req)
+    .then(async res => {
+      if (res.ok) await cache.put(req, res.clone());
+      return res;
     })
-  );
-});
+    .catch(() => null);
+  return cached || networkPromise || new Response('', { status: 504 });
+}
 
-// ============================================================================
-// 4. MESSAGE EVENT: Allow the web app to trigger manual updates
-// ============================================================================
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
+async function cacheFirst(req, cacheName) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(req);
+  if (cached) return cached;
+  try {
+    const res = await fetch(req);
+    if (res.ok) await cache.put(req, res.clone());
+    return res;
+  } catch (err) {
+    return new Response('', { status: 504 });
   }
-});
+}
