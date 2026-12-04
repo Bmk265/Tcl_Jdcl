@@ -19,12 +19,21 @@ const parseNumSafe = utils.parseNumSafe || (v => {
 let DRUM_DATA = [];
 let DRUM_LOAD_ERROR = '';
 
+/* Strip leading blank/title rows so CSVs with headers on Row 3+ parse cleanly */
+function stripLeadingBlankCsvRows(csvText) {
+  const lines = String(csvText || '').split(/\r?\n/);
+  const headerIdx = lines.findIndex(line => {
+    const up = line.toUpperCase();
+    return up.includes('JOB NO') || up.includes('SO-ITEM') || up.includes('SO/ITEM') || up.includes('CUSTOMER NAME');
+  });
+  return headerIdx > 0 ? lines.slice(headerIdx).join('\n') : csvText;
+}
+
 function getDrumRefNo(r) {
   const direct = cleanRefId(pickField(r, ['Job No / Item No', 'JOB NO / ITEM NO', 'Job No', 'JOB NO', 'Item No', 'SO-ITEM', 'SO/ItemNo']));
   if (direct) return direct;
 
-  // Fallback if Job No and Item No are stored in separate columns
-  const jobOnly = cleanRefId(pickField(r, ['Job No', 'JOB NO', 'SO', 'SO NO', 'Sales Order']));
+  const jobOnly = cleanRefId(pickField(r, ['Job No', 'JOB NO', 'Order', 'ORDER', 'SO', 'SO NO']));
   const itemOnly = cleanRefId(pickField(r, ['Item No', 'ITEM NO', 'Item', 'ITEM']));
   if (jobOnly && itemOnly && jobOnly !== itemOnly) {
     return `${jobOnly}-${itemOnly}`;
@@ -35,11 +44,11 @@ function getDrumRefNo(r) {
 function normalizeDrumRow(raw) {
   return {
     'Job No / Item No': getDrumRefNo(raw),
-    'Customer Name':    pickField(raw, ['Customer Name', 'Customer', 'Client', 'Party Name']),
-    'Cable Size':       pickField(raw, ['Cable Size', 'Size', 'Description', 'Cable Description', 'Item Description']),
-    'Order Qty':        pickField(raw, ['Order Qty', 'OrderQty', 'Qty', 'Quantity', 'Total Qty', 'Plan Qty']),
-    'Drum Size':        pickField(raw, ['Drum Size', 'DrumSize', 'Drum', 'Drum Type', 'Size of Drum', 'OPERATION']),
-    'Drums Qty':        pickField(raw, ['Drums Qty', 'DrumsQty', 'Drum Qty', 'No of Drums', 'Drums', 'Count'])
+    'Customer Name':    pickField(raw, ['Customer Name', 'CUSTOMER NAME', 'Customer', 'Client', 'Party Name']),
+    'Cable Size':       pickField(raw, ['Cable Size', 'Description', 'DESCRIPTION', 'Size', 'Cable Description', 'Item Description']),
+    'Order Qty':        pickField(raw, ['TOTAL QTY', 'Total Qty', 'Order Qty', 'OrderQty', 'Qty', 'Quantity', 'Plan Qty']),
+    'Drum Size':        pickField(raw, ['Drum Size', 'DrumSize', 'Drum', 'Drum Type', 'Size of Drum', 'OPERATION']) || 'Standard Drum',
+    'Drums Qty':        pickField(raw, ['Total Drum Req', 'TOTAL DRUM REQ', 'Drums Qty', 'DrumsQty', 'Drum Qty', 'No of Drums', 'Drums', 'Count'])
   };
 }
 
@@ -66,7 +75,8 @@ async function loadDrumDataFromFile() {
       } else {
         const text = await decodeResponseTextSmart(res);
         if (text && !text.trim().startsWith('<!DOCTYPE') && !text.trim().startsWith('<html')) {
-          const rows = parseCSV(text);
+          const cleanedCsv = stripLeadingBlankCsvRows(text);
+          const rows = parseCSV(cleanedCsv);
           if (rows && rows.length > 0) {
             loadedRaw = rows;
             break;
@@ -82,13 +92,13 @@ async function loadDrumDataFromFile() {
     DRUM_DATA = loadedRaw.map(normalizeDrumRow);
     buildDrumIndex();
     if (allDrumJobs.length === 0) {
-      const sampleCols = Object.keys(loadedRaw[0]).slice(0, 4).join(', ');
-      DRUM_LOAD_ERROR = `Loaded ${loadedRaw.length} rows, but missing "Job No / Item No" / "JOB NO" column (Found: ${sampleCols})`;
+      const sampleCols = Object.keys(loadedRaw[0]).slice(0, 5).join(', ');
+      DRUM_LOAD_ERROR = `Loaded ${loadedRaw.length} rows, but missing "Job No / Item No" column (Found: ${sampleCols})`;
     }
   } else {
     DRUM_DATA = [];
     buildDrumIndex();
-    DRUM_LOAD_ERROR = `Unable to load Drum Req file (D.Xlsx / drums.csv). ${lastErr}`;
+    DRUM_LOAD_ERROR = `Unable to load Drum Req file (drums.csv / D.Xlsx). ${lastErr}`;
   }
 }
 
@@ -201,7 +211,7 @@ function renderDrumDailyTotal() {
     grandTotalOrderQty += parseNumSafe(firstRow['Order Qty']);
 
     rows.forEach(r => {
-      const dSize = (r['Drum Size'] || 'Unspecified Drum').trim() || 'Unspecified Drum';
+      const dSize = (r['Drum Size'] || 'Standard Drum').trim() || 'Standard Drum';
       const dQty = parseNumSafe(r['Drums Qty']);
       grandTotalDrums += dQty;
       drumSizeBreakdown.set(dSize, (drumSizeBreakdown.get(dSize) || 0) + dQty);
@@ -275,7 +285,7 @@ function renderDrumResults() {
 
     let totalDrums = 0;
     const drumRowsHtml = rows.map(r => {
-      const dSize = r['Drum Size'] || '—';
+      const dSize = r['Drum Size'] || 'Standard Drum';
       const dQtyNum = parseNumSafe(r['Drums Qty']);
       totalDrums += dQtyNum;
       return `
