@@ -5,7 +5,7 @@
 "use strict";
 
 const utils = window.TC_APP.utils || {};
-const { parseCSV, decodeResponseTextSmart, fetchDirectFresh, cleanRefId, pickField, parseExcelBuffer, esc } = utils;
+const { decodeResponseTextSmart, fetchDirectFresh, cleanRefId, pickField, parseExcelBuffer, esc } = utils;
 const fmt = utils.fmt || (n => {
   const num = Number(n);
   if (!Number.isFinite(num)) return '0';
@@ -19,43 +19,165 @@ const parseNumSafe = utils.parseNumSafe || (v => {
 let DRUM_DATA = [];
 let DRUM_LOAD_ERROR = '';
 
-/* Strip leading blank/title rows so CSVs with headers on Row 3+ parse cleanly */
-function stripLeadingBlankCsvRows(csvText) {
-  const lines = String(csvText || '').split(/\r?\n/);
-  const headerIdx = lines.findIndex(line => {
-    const up = line.toUpperCase();
-    return up.includes('JOB NO') || up.includes('SO-ITEM') || up.includes('SO/ITEM') || up.includes('CUSTOMER NAME');
-  });
-  return headerIdx > 0 ? lines.slice(headerIdx).join('\n') : csvText;
+/* RFC-4180 2D CSV parser to preserve duplicate column headers (Drum Size-Category / Qty x5) */
+function parseCsvMatrix(text) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+  const s = String(text || '').replace(/^\uFEFF/, '');
+
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (s[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(field);
+      field = '';
+    } else if (ch === '\r') {
+      if (s[i + 1] === '\n') i++;
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
+    } else if (ch === '\n') {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
+    } else {
+      field += ch;
+    }
+  }
+  if (field.length > 0 || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+  return rows;
+}
+
+function parseDrumsCsvWithMultiSlots(csvText) {
+  const matrix = parseCsvMatrix(csvText);
+  const headerIdx = matrix.findIndex(r =>
+    r.some(cell => {
+      const up = String(cell || '').trim().toUpperCase();
+      return up === 'JOB NO / ITEM NO' || up === 'JOB NO' || up === 'SO-ITEM';
+    })
+  );
+  if (headerIdx === -1) return [];
+
+  const headers = matrix[headerIdx].map(h => String(h || '').trim());
+  const findCol = (aliases) => {
+    const targets = aliases.map(a => a.toLowerCase());
+    return headers.findIndex(h => targets.includes(h.toLowerCase()));
+  };
+
+  const jobCol = findCol(['Job No / Item No', 'Job No', 'SO-ITEM', 'SO/ItemNo']);
+  const orderCol = findCol(['Order', 'SO', 'Sales Order']);
+  const itemCol = findCol(['Item', 'Item No']);
+  const custCol = findCol(['Customer Name', 'Customer', 'Client']);
+  const descCol = findCol(['Description', 'Cable Size', 'Size', 'Cable Description']);
+  const totalQtyCol = findCol(['TOTAL QTY', 'Total Qty', 'Sale Order QTY', 'Order Qty', 'Qty']);
+  const totalDrumCol = findCol(['Total Drum Req', 'Drums Qty', 'Total Drums']);
+
+  // Detect all repeated (Drum Size-Category, Qty) column pairs
+  const drumSlots = [];
+  for (let c = 0; c < headers.length; c++) {
+    const hLow = headers[c].toLowerCase();
+    if (hLow.startsWith('drum size') || hLow === 'drum') {
+      let qtyCol = -1;
+      for (let k = c + 1; k < Math.min(c + 4, headers.length); k++) {
+        if (headers[k].toLowerCase() === 'qty' || headers[k].toLowerCase() === 'drums qty') {
+          qtyCol = k;
+          break;
+        }
+      }
+      if (qtyCol !== -1) {
+        drumSlots.push({ sizeCol: c, qtyCol });
+      }
+    }
+  }
+
+  const out = [];
+  for (let rIdx = headerIdx + 1; rIdx < matrix.length; rIdx++) {
+    const r = matrix[rIdx];
+    if (!r || r.length === 0) continue;
+
+    let jobNo = jobCol >= 0 ? cleanRefId(r[jobCol]) : '';
+    if (!jobNo && orderCol >= 0) {
+      const ord = cleanRefId(r[orderCol]);
+      const itm = itemCol >= 0 ? cleanRefId(r[itemCol]) : '';
+      jobNo = ord && itm ? `${ord}-${itm}` : ord;
+    }
+    if (!jobNo) continue;
+
+    const customer = custCol >= 0 ? String(r[custCol] || '').trim() : '';
+    const cableSize = descCol >= 0 ? String(r[descCol] || '').trim() : '';
+    const orderQty = totalQtyCol >= 0 ? String(r[totalQtyCol] || '').trim() : '';
+    const fallbackTotalDrums = totalDrumCol >= 0 ? String(r[totalDrumCol] || '').trim() : '';
+
+    let addedSlotForRow = false;
+    for (const slot of drumSlots) {
+      const dSize = String(r[slot.sizeCol] || '').trim();
+      const dQtyRaw = String(r[slot.qtyCol] || '').trim();
+      if (!dSize || dSize === '-' || !dQtyRaw || dQtyRaw === '-') continue;
+      if (parseNumSafe(dQtyRaw) <= 0) continue;
+
+      out.push({
+        'Job No / Item No': jobNo,
+        'Customer Name': customer,
+        'Cable Size': cableSize,
+        'Order Qty': orderQty,
+        'Drum Size': dSize,
+        'Drums Qty': dQtyRaw
+      });
+      addedSlotForRow = true;
+    }
+
+    if (!addedSlotForRow && fallbackTotalDrums && fallbackTotalDrums !== '-' && parseNumSafe(fallbackTotalDrums) > 0) {
+      out.push({
+        'Job No / Item No': jobNo,
+        'Customer Name': customer,
+        'Cable Size': cableSize,
+        'Order Qty': orderQty,
+        'Drum Size': 'Standard Drum',
+        'Drums Qty': fallbackTotalDrums
+      });
+    }
+  }
+  return out;
 }
 
 function getDrumRefNo(r) {
-  const direct = cleanRefId(pickField(r, ['Job No / Item No', 'JOB NO / ITEM NO', 'Job No', 'JOB NO', 'Item No', 'SO-ITEM', 'SO/ItemNo']));
-  if (direct) return direct;
-
-  const jobOnly = cleanRefId(pickField(r, ['Job No', 'JOB NO', 'Order', 'ORDER', 'SO', 'SO NO']));
-  const itemOnly = cleanRefId(pickField(r, ['Item No', 'ITEM NO', 'Item', 'ITEM']));
-  if (jobOnly && itemOnly && jobOnly !== itemOnly) {
-    return `${jobOnly}-${itemOnly}`;
-  }
-  return jobOnly || '';
+  return cleanRefId(pickField(r, ['Job No / Item No', 'JOB NO / ITEM NO', 'Job No', 'JOB NO', 'Item No', 'SO-ITEM', 'SO/ItemNo']));
 }
 
 function normalizeDrumRow(raw) {
   return {
     'Job No / Item No': getDrumRefNo(raw),
-    'Customer Name':    pickField(raw, ['Customer Name', 'CUSTOMER NAME', 'Customer', 'Client', 'Party Name']),
-    'Cable Size':       pickField(raw, ['Cable Size', 'Description', 'DESCRIPTION', 'Size', 'Cable Description', 'Item Description']),
-    'Order Qty':        pickField(raw, ['TOTAL QTY', 'Total Qty', 'Order Qty', 'OrderQty', 'Qty', 'Quantity', 'Plan Qty']),
-    'Drum Size':        pickField(raw, ['Drum Size', 'DrumSize', 'Drum', 'Drum Type', 'Size of Drum', 'OPERATION']) || 'Standard Drum',
-    'Drums Qty':        pickField(raw, ['Total Drum Req', 'TOTAL DRUM REQ', 'Drums Qty', 'DrumsQty', 'Drum Qty', 'No of Drums', 'Drums', 'Count'])
+    'Customer Name':    pickField(raw, ['Customer Name', 'Customer', 'Client', 'Party Name']),
+    'Cable Size':       pickField(raw, ['Cable Size', 'Description', 'Size', 'Cable Description', 'Item Description']),
+    'Order Qty':        pickField(raw, ['Order Qty', 'TOTAL QTY', 'Sale Order QTY', 'OrderQty', 'Qty', 'Quantity']),
+    'Drum Size':        pickField(raw, ['Drum Size', 'Drum Size-Category', 'DrumSize', 'Drum', 'Drum Type']),
+    'Drums Qty':        pickField(raw, ['Drums Qty', 'Total Drum Req', 'DrumsQty', 'Drum Qty', 'No of Drums', 'Drums', 'Qty'])
   };
 }
 
 async function loadDrumDataFromFile() {
   DRUM_LOAD_ERROR = '';
   const candidates = ['drums.csv', 'D.Xlsx', 'd.xlsx', 'drums.xlsx', 'drum.csv'];
-  let loadedRaw = null;
+  let loadedRows = null;
   let lastErr = '';
 
   for (const fileName of candidates) {
@@ -69,16 +191,15 @@ async function loadDrumDataFromFile() {
         const buf = await res.arrayBuffer();
         const rows = parseExcelBuffer(buf);
         if (rows && rows.length > 0) {
-          loadedRaw = rows;
+          loadedRows = rows.map(normalizeDrumRow);
           break;
         }
       } else {
         const text = await decodeResponseTextSmart(res);
         if (text && !text.trim().startsWith('<!DOCTYPE') && !text.trim().startsWith('<html')) {
-          const cleanedCsv = stripLeadingBlankCsvRows(text);
-          const rows = parseCSV(cleanedCsv);
-          if (rows && rows.length > 0) {
-            loadedRaw = rows;
+          const parsed = parseDrumsCsvWithMultiSlots(text);
+          if (parsed && parsed.length > 0) {
+            loadedRows = parsed;
             break;
           }
         }
@@ -88,12 +209,11 @@ async function loadDrumDataFromFile() {
     }
   }
 
-  if (loadedRaw && loadedRaw.length > 0) {
-    DRUM_DATA = loadedRaw.map(normalizeDrumRow);
+  if (loadedRows && loadedRows.length > 0) {
+    DRUM_DATA = loadedRows;
     buildDrumIndex();
     if (allDrumJobs.length === 0) {
-      const sampleCols = Object.keys(loadedRaw[0]).slice(0, 5).join(', ');
-      DRUM_LOAD_ERROR = `Loaded ${loadedRaw.length} rows, but missing "Job No / Item No" column (Found: ${sampleCols})`;
+      DRUM_LOAD_ERROR = `Loaded ${loadedRows.length} rows, but no valid "Job No / Item No" values were found.`;
     }
   } else {
     DRUM_DATA = [];
@@ -146,9 +266,10 @@ function renderDrumSuggestions(q) {
   } else {
     const hint = `<div class="suggest-hint">${query ? 'Click to add to Drum Req' : `Available Jobs (${allDrumJobs.length} total)`}</div>`;
     drumSuggestBox.innerHTML = hint + matches.map(j => {
-      const count = drumMap.get(j).length;
+      const rows = drumMap.get(j) || [];
+      const totalDrums = rows.reduce((sum, r) => sum + parseNumSafe(r['Drums Qty']), 0);
       const alreadyAdded = selectedDrumList.includes(j);
-      return `<div class="suggest-item" data-drumjob="${esc(j)}"><span>${esc(j)}</span><span class="meta">${alreadyAdded ? '✓ Added' : `${count} ${count === 1 ? 'drum' : 'drums'}`}</span></div>`;
+      return `<div class="suggest-item" data-drumjob="${esc(j)}"><span>${esc(j)}</span><span class="meta">${alreadyAdded ? '✓ Added' : `${fmt(totalDrums)} ${totalDrums === 1 ? 'drum' : 'drums'}`}</span></div>`;
     }).join('');
   }
   drumSuggestBox.classList.add('open');
@@ -291,7 +412,7 @@ function renderDrumResults() {
       return `
         <div class="drum-req-row">
           <div>${esc(dSize)}</div>
-          <div>${esc(r['Drums Qty'] || '0')}</div>
+          <div>${esc(fmt(dQtyNum))}</div>
         </div>
       `;
     }).join('');
