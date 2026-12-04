@@ -144,12 +144,13 @@
   font-weight: 600;
   color: var(--text-primary);
 }
-/* Bottom Middle Aligned Barcodes */
+
+/* Bottom Middle Aligned Barcodes + Dual-Barcode Exclusive Scan Mask */
 .jc-barcode-foot {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 24px;
+  gap: 20px;
   padding: 14px 16px;
   background: var(--bg-app);
   border-top: 1px solid var(--border-subtle);
@@ -161,16 +162,63 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px;
+  gap: 5px;
   min-width: 0;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1.5px solid transparent;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+}
+.jc-barcode-foot.dual-mode .jc-barcode-box {
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.jc-barcode-foot.dual-mode .jc-barcode-box.is-active {
+  background: #ffffff;
+  border-color: var(--accent-primary, #0284c7);
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.12);
+}
+.jc-barcode-foot.dual-mode .jc-barcode-box.is-masked {
+  background: var(--bg-subtle, #f1f5f9);
+  border-color: var(--border-light);
+  opacity: 0.85;
 }
 .jc-barcode-lbl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   font-size: 0.64rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-muted);
   text-align: center;
+}
+.jc-barcode-box.is-active .jc-barcode-lbl {
+  color: var(--accent-primary, #0284c7);
+}
+.jc-scan-badge {
+  display: none;
+  font-size: 0.54rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #15803d;
+  letter-spacing: 0.04em;
+}
+.jc-barcode-box.is-active .jc-scan-badge {
+  display: inline-block;
+}
+.jc-barcode-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  overflow: hidden;
 }
 .jc-barcode-box svg {
   max-width: 100%;
@@ -179,7 +227,32 @@
   padding: 3px 8px;
   border-radius: 6px;
   border: 1px solid var(--border-light);
+  display: block;
+  transition: filter 0.2s ease, opacity 0.2s ease;
 }
+.jc-barcode-box.is-masked svg {
+  filter: blur(8px) contrast(0.3);
+  opacity: 0.25;
+  pointer-events: none;
+}
+.jc-barcode-mask {
+  display: none;
+}
+.jc-barcode-box.is-masked .jc-barcode-mask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.78);
+  color: #ffffff;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  padding: 0 10px;
+  border-radius: 6px;
+}
+
 @media print {
   .jc-meta-header {
     display: grid !important;
@@ -223,7 +296,19 @@
     border-top: 1px solid #000 !important;
     background: #fff !important;
   }
+  .jc-barcode-box {
+    border: none !important;
+    background: #fff !important;
+    opacity: 1 !important;
+    box-shadow: none !important;
+  }
   .jc-barcode-box svg {
     border: none !important;
+    filter: none !important;
+    opacity: 1 !important;
+  }
+  .jc-barcode-mask,
+  .jc-scan-badge {
+    display: none !important;
   }
 }
