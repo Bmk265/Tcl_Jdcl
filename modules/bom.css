@@ -129,8 +129,6 @@
   box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.14);
 }
 
-
-}
 .daily-stat-box.accent .lbl,
 .daily-stat-box.accent .val {
   color: var(--success-text);
@@ -187,6 +185,7 @@
 .btn-remove-card {
   padding: 4px 10px;
   border-radius: 999px;
+}
 
 @media print {
   .bom-table { border: 1px solid #000 !important; }
