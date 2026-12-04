@@ -4,13 +4,32 @@
 (function() {
 "use strict";
 
-const { parseCSV, decodeResponseTextSmart, fetchDirectFresh, cleanRefId, pickField, parseExcelBuffer, esc, fmt, parseNumSafe } = window.TC_APP.utils;
+const utils = window.TC_APP.utils || {};
+const { parseCSV, decodeResponseTextSmart, fetchDirectFresh, cleanRefId, pickField, parseExcelBuffer, esc } = utils;
+const fmt = utils.fmt || (n => {
+  const num = Number(n);
+  if (!Number.isFinite(num)) return '0';
+  return Number.isInteger(num) ? String(num) : num.toFixed(3).replace(/\.?0+$/, '');
+});
+const parseNumSafe = utils.parseNumSafe || (v => {
+  const n = parseFloat(String(v ?? '').replace(/,/g, '').trim());
+  return Number.isFinite(n) ? n : 0;
+});
 
 let DRUM_DATA = [];
 let DRUM_LOAD_ERROR = '';
 
 function getDrumRefNo(r) {
-  return cleanRefId(pickField(r, ['Job No / Item No', 'JOB NO / ITEM NO', 'Job No', 'JOB NO', 'Item No', 'SO-ITEM', 'SO/ItemNo']));
+  const direct = cleanRefId(pickField(r, ['Job No / Item No', 'JOB NO / ITEM NO', 'Job No', 'JOB NO', 'Item No', 'SO-ITEM', 'SO/ItemNo']));
+  if (direct) return direct;
+
+  // Fallback if Job No and Item No are stored in separate columns
+  const jobOnly = cleanRefId(pickField(r, ['Job No', 'JOB NO', 'SO', 'SO NO', 'Sales Order']));
+  const itemOnly = cleanRefId(pickField(r, ['Item No', 'ITEM NO', 'Item', 'ITEM']));
+  if (jobOnly && itemOnly && jobOnly !== itemOnly) {
+    return `${jobOnly}-${itemOnly}`;
+  }
+  return jobOnly || '';
 }
 
 function normalizeDrumRow(raw) {
@@ -107,15 +126,15 @@ function renderDrumSuggestions(q) {
     return;
   }
   const query = cleanRefId(q).toLowerCase();
-  if (!query) {
-    drumSuggestBox.classList.remove('open');
-    return;
-  }
-  const matches = allDrumJobs.filter(j => j.toLowerCase().includes(query)).slice(0, 60);
+  const matches = query
+    ? allDrumJobs.filter(j => j.toLowerCase().includes(query)).slice(0, 60)
+    : allDrumJobs.slice(0, 40);
+
   if (matches.length === 0) {
-    drumSuggestBox.innerHTML = `<div class="suggest-empty">No matching Job No / Item No found</div>`;
+    const sample = allDrumJobs.slice(0, 3).join(', ');
+    drumSuggestBox.innerHTML = `<div class="suggest-empty">No matching Job No / Item No found (${allDrumJobs.length} jobs loaded${sample ? `, e.g. ${esc(sample)}` : ''})</div>`;
   } else {
-    const hint = `<div class="suggest-hint">Click to add to Drum Req</div>`;
+    const hint = `<div class="suggest-hint">${query ? 'Click to add to Drum Req' : `Available Jobs (${allDrumJobs.length} total)`}</div>`;
     drumSuggestBox.innerHTML = hint + matches.map(j => {
       const count = drumMap.get(j).length;
       const alreadyAdded = selectedDrumList.includes(j);
@@ -337,7 +356,7 @@ drumInput.addEventListener('input', () => {
   renderDrumSuggestions(drumInput.value);
 });
 drumInput.addEventListener('focus', () => {
-  if (drumInput.value.trim() !== '') renderDrumSuggestions(drumInput.value);
+  renderDrumSuggestions(drumInput.value);
 });
 drumSuggestBox.addEventListener('click', e => {
   const item = e.target.closest('.suggest-item');
