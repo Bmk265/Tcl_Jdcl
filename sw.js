@@ -1,6 +1,6 @@
 /* Thermocables Portal — Service Worker */
 
-const VERSION      = 'v1.0.3';
+const VERSION      = 'v1.0.4';
 const SHELL_CACHE  = `tc-shell-${VERSION}`;
 const DATA_CACHE   = `tc-data-${VERSION}`;
 
@@ -8,8 +8,6 @@ const SHELL_URLS = [
   './',
   './index.html',
   './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
   './core/core.css',
   './core/core.js',
   './modules/home.css',
@@ -23,12 +21,9 @@ const SHELL_URLS = [
   './modules/qccalc.css',
   './modules/qccalc.js',
   './modules/gatepass.css',
-  './modules/gatepass.js',
-  'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
-  'https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js'
+  './modules/gatepass.js'
 ];
 
-/* ---------- INSTALL ---------- */
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
@@ -37,11 +32,9 @@ self.addEventListener('install', (event) => {
         SHELL_URLS.map(async (url) => {
           try {
             const res = await fetch(url, { cache: 'reload' });
-            if (res.ok || res.type === 'opaque') {
-              await cache.put(url, res);
-            }
+            if (res.ok) await cache.put(url, res);
           } catch (err) {
-            console.warn('[SW] Precache failed:', url, err.message);
+            console.warn('[SW] Precache skipped:', url);
           }
         })
       );
@@ -50,7 +43,6 @@ self.addEventListener('install', (event) => {
   );
 });
 
-/* ---------- ACTIVATE ---------- */
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
@@ -65,7 +57,6 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-/* ---------- FETCH ---------- */
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -90,7 +81,6 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(cacheFirst(req, SHELL_CACHE));
 });
 
-/* ---------- STRATEGIES ---------- */
 async function networkFirst(req, cacheName) {
   const cache = await caches.open(cacheName);
   const cacheKey = new Request(req.url.split('?')[0], { method: 'GET' });
