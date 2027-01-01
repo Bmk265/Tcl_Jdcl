@@ -1,6 +1,6 @@
 /* Thermocables Portal — Service Worker */
 
-const VERSION      = 'v1.0.2';
+const VERSION      = 'v1.0.3';
 const SHELL_CACHE  = `tc-shell-${VERSION}`;
 const DATA_CACHE   = `tc-data-${VERSION}`;
 
@@ -8,6 +8,8 @@ const SHELL_URLS = [
   './',
   './index.html',
   './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
   './core/core.css',
   './core/core.js',
   './modules/home.css',
@@ -32,9 +34,16 @@ self.addEventListener('install', (event) => {
     (async () => {
       const cache = await caches.open(SHELL_CACHE);
       await Promise.all(
-        SHELL_URLS.map(url =>
-          cache.add(url).catch(err => console.warn('[SW] Precache failed:', url, err.message))
-        )
+        SHELL_URLS.map(async (url) => {
+          try {
+            const res = await fetch(url, { cache: 'reload' });
+            if (res.ok || res.type === 'opaque') {
+              await cache.put(url, res);
+            }
+          } catch (err) {
+            console.warn('[SW] Precache failed:', url, err.message);
+          }
+        })
       );
       await self.skipWaiting();
     })()
@@ -63,7 +72,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (!url.protocol.startsWith('http')) return;
 
-  if (/\/data\.csv$/i.test(url.pathname) || /\/bom\.csv$/i.test(url.pathname) || /\.xlsx?$/i.test(url.pathname)) {
+  if (/\/(data|bom|drums|ref)\.csv$/i.test(url.pathname) || /\.xlsx?$/i.test(url.pathname)) {
     event.respondWith(networkFirst(req, DATA_CACHE));
     return;
   }
@@ -100,8 +109,8 @@ async function staleWhileRevalidate(req, cacheName) {
   const cache = await caches.open(cacheName);
   const cached = await cache.match(req);
   const networkPromise = fetch(req)
-    .then(async res => {
-      if (res.ok) await cache.put(req, res.clone());
+    .then(async (res) => {
+      if (res.ok || res.type === 'opaque') await cache.put(req, res.clone());
       return res;
     })
     .catch(() => null);
@@ -114,7 +123,7 @@ async function cacheFirst(req, cacheName) {
   if (cached) return cached;
   try {
     const res = await fetch(req);
-    if (res.ok) await cache.put(req, res.clone());
+    if (res.ok || res.type === 'opaque') await cache.put(req, res.clone());
     return res;
   } catch (err) {
     return new Response('', { status: 504 });
