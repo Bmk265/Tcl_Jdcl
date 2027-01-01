@@ -283,8 +283,78 @@ html, body.pongal-theme {
   .pongal-ambient-layer, .mango-leaf-sway, .flame-outer, .flame-mid, .flame-core,
   .bhogi-spark, .pongal-foam-bubble, .pongal-steam, .pongal-ribbon-dot { animation: none !important; }
 }
+
 @media print {
   .pongal-ambient-layer, .mango-toran-bar, .pongal-ribbon, .bhogi-fire-badge, .pongal-pot-badge { display: none !important; }
+
+  @page {
+    size: A4 portrait;
+    margin: 7mm;
+  }
+
+  body.printing-gatepass .print-header,
+  body.printing-gatepass .print-inputs-section,
+  body.printing-gatepass .print-footer,
+  body.printing-gatepass .topbar,
+  body.printing-gatepass .pongal-ribbon,
+  body.printing-gatepass .mango-toran-bar,
+  body.printing-gatepass .pongal-ambient-layer,
+  body.printing-gatepass .bottom-nav,
+  body.printing-gatepass .app-footer,
+  body.printing-gatepass .no-print,
+  body.printing-gatepass #pwaInstallBar {
+    display: none !important;
+  }
+
+  body.printing-gatepass,
+  body.printing-gatepass .app,
+  body.printing-gatepass #appContainer {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #fff !important;
+  }
+
+  body.printing-gatepass #gatePassPrintArea,
+  body.printing-gatepass .gate-pass-print-container {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 3.5mm 3mm !important;
+    width: 196mm !important;
+    max-width: 196mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    border: none !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+  }
+
+  body.printing-gatepass #gatePassPrintArea > * {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 2.5mm 3mm !important;
+    border: 1.5px dotted #000 !important;
+    border-radius: 2mm !important;
+    outline: 0.75px dotted rgba(0, 0, 0, 0.35) !important;
+    outline-offset: 1.2mm !important;
+    background: #fff !important;
+    font-weight: 700 !important;
+    color: #000 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  body.printing-gatepass #gatePassPrintArea *,
+  body.printing-gatepass #gatePassPrintArea *::before,
+  body.printing-gatepass #gatePassPrintArea *::after {
+    font-weight: 700 !important;
+    color: #000 !important;
+  }
 }
 </style>
 </head>
@@ -364,14 +434,12 @@ html, body.pongal-theme {
       <button type="button" class="auth-mode-btn" id="modeRegisterBtn" onclick="setAuthMode('register')">Register</button>
     </div>
 
-    <!-- Sign In Form -->
     <div id="loginFormWrap">
       <input type="text" id="loginUser" class="login-input" placeholder="Username" autocomplete="off">
       <input type="password" id="loginPass" class="login-input" placeholder="Password" autocomplete="off" style="display: none;">
       <button type="button" class="login-btn" id="loginBtn" onclick="handleLogin()">Next</button>
     </div>
 
-    <!-- Registration Form -->
     <div id="registerFormWrap" style="display: none;">
       <input type="text" id="regName" class="login-input" placeholder="Full Name" autocomplete="name">
       <div class="auth-grid-2">
@@ -447,7 +515,6 @@ html, body.pongal-theme {
   </div>
 
   <div class="topbar pongal-topbar">
-    <!-- Top-Left Bhogi Fire Special Effect -->
     <div class="bhogi-fire-badge no-print" aria-hidden="true">
       <svg class="bhogi-svg" viewBox="0 0 50 50">
         <defs>
@@ -491,7 +558,6 @@ html, body.pongal-theme {
       <div class="brand-title" id="headerTitle">Thermocables</div>
     </div>
 
-    <!-- Top-Right Traditional Pongal Pot & Sugarcane Effect -->
     <div class="pongal-pot-badge no-print" aria-hidden="true">
       <svg class="pongal-pot-svg" viewBox="0 0 60 56">
         <defs>
@@ -524,7 +590,6 @@ html, body.pongal-theme {
       <span class="festive-corner-tag pongal-tag">Pongal</span>
     </div>
 
-    <!-- Top-Right Santa Sleigh & Reindeer with Gifts (hidden in Pongal theme) -->
     <div class="santa-sleigh-corner" aria-hidden="true" title="Season's Greetings"></div>
   </div>
 
@@ -551,13 +616,11 @@ html, body.pongal-theme {
   </div>
   <div class="print-inputs-section" id="printInputs"></div>
 
-  <!-- Global Whole-App Maintenance Block (Shown for non-admin users when app is in maintenance) -->
   <div id="globalAppMaintenanceView" style="display: none;"></div>
 
   <div class="view-section active" id="view-home">
     <div id="homeMaintenanceNotice"></div>
     <div id="homeContentWrap">
-      <!-- Promotional Banner -->
       <div id="promoBanner" class="promo-banner" style="display: none;" onclick="handleBannerClick(event)"></div>
 
       <div class="dashboard-hero">
@@ -590,7 +653,7 @@ html, body.pongal-theme {
     </div>
   </div>
 
-  <!-- JOB CARDS MODULE (SINGLE JOB + REQUIRED OPERATION SELECTION) -->
+  <!-- JOB CARDS MODULE -->
   <div class="view-section" id="view-jobcards">
     <div id="jobcardsMaintenanceNotice"></div>
     <div id="jobcardsContentWrap">
@@ -621,7 +684,7 @@ html, body.pongal-theme {
     </div>
   </div>
 
-  <!-- BOM MODULE (SO/ItemNo AS JOB NUMBER + STAGE + EDITABLE ORDER QTY + MULTI-ITEM + DAILY TOTAL) -->
+  <!-- BOM MODULE -->
   <div class="view-section" id="view-bom">
     <div id="bomMaintenanceNotice"></div>
     <div id="bomContentWrap">
@@ -665,7 +728,7 @@ html, body.pongal-theme {
     </div>
   </div>
 
-  <!-- DRUM REQ MODULE (Job No / Item No AS JOB NUMBER + DAILY TOTAL & MULTI-JOB SUPPORT) -->
+  <!-- DRUM REQ MODULE -->
   <div class="view-section" id="view-drumreq">
     <div id="drumreqMaintenanceNotice"></div>
     <div id="drumreqContentWrap">
@@ -701,6 +764,7 @@ html, body.pongal-theme {
     </div>
   </div>
 
+  <!-- QC CALC MODULE -->
   <div class="view-section" id="view-qccalc">
     <div id="qccalcMaintenanceNotice"></div>
     <div id="qccalcContentWrap">
@@ -729,7 +793,6 @@ html, body.pongal-theme {
         </div>
       </div>
 
-      <!-- 1. CR CALC & UNBALANCE (IPQC & FQC Toggle) -->
       <div class="qc-card active" id="qc-card-cr">
         <div class="qc-card-body">
           <div class="cr-mode-toggle no-print" role="tablist" aria-label="CR Mode">
@@ -737,12 +800,11 @@ html, body.pongal-theme {
             <button type="button" class="cr-mode-btn" id="btnCrModeFqc" onclick="switchCrMode('fqc', event)">FQC</button>
           </div>
 
-          <!-- IPQC (Original CR Unbalance + Cal CR) -->
           <div class="cr-subpanel active" id="cr-panel-ipqc">
             <div class="result-title-bar">IPQC — CR UNBALANCE</div>
-            <div class="input-group"><label>Spec CR</label><input type="number" id="ipqcSpecCR" step="any" placeholder="" oninput="calculateCRIpqc()"></div>
-            <div class="input-group"><label>Max CR</label><input type="number" id="ipqcMaxCR" step="any" placeholder="" oninput="calculateCRIpqc()"></div>
-            <div class="input-group"><label>Min CR</label><input type="number" id="ipqcMinCR" step="any" placeholder="" oninput="calculateCRIpqc()"></div>
+            <div class="input-group"><label>Spec CR</label><input type="number" id="ipqcSpecCR" step="any" oninput="calculateCRIpqc()"></div>
+            <div class="input-group"><label>Max CR</label><input type="number" id="ipqcMaxCR" step="any" oninput="calculateCRIpqc()"></div>
+            <div class="input-group"><label>Min CR</label><input type="number" id="ipqcMinCR" step="any" oninput="calculateCRIpqc()"></div>
 
             <div class="result-section">
               <div class="result-card primary"><span class="label">CR Unbalance</span><div class="value-wrapper"><span class="value" id="ipqcOutUnbalance">—</span><span class="unit">%</span></div></div>
@@ -751,16 +813,15 @@ html, body.pongal-theme {
             </div>
 
             <div class="result-title-bar" style="margin-top:16px;">IPQC — CAL CR</div>
-            <div class="input-group"><label>CR Obs</label><input type="number" id="ipqcObsCR" step="any" placeholder="" oninput="calculateCRIpqc()"></div>
-            <div class="input-group"><label>Length (m)</label><input type="number" id="ipqcLenCR" step="any" placeholder="" oninput="calculateCRIpqc()"></div>
-            <div class="input-group"><label>Temp (°C)</label><input type="number" id="ipqcTempCR" step="any" placeholder="" oninput="calculateCRIpqc()"></div>
+            <div class="input-group"><label>CR Obs</label><input type="number" id="ipqcObsCR" step="any" oninput="calculateCRIpqc()"></div>
+            <div class="input-group"><label>Length (m)</label><input type="number" id="ipqcLenCR" step="any" oninput="calculateCRIpqc()"></div>
+            <div class="input-group"><label>Temp (°C)</label><input type="number" id="ipqcTempCR" step="any" oninput="calculateCRIpqc()"></div>
 
             <div class="result-section">
               <div class="result-card primary"><span class="label">Cal CR</span><div class="value-wrapper"><span class="value" id="ipqcOutCalCR">—</span></div></div>
             </div>
           </div>
 
-          <!-- FQC (Testing Register CR Calc & Unbalance) -->
           <div class="cr-subpanel" id="cr-panel-fqc">
             <div class="result-title-bar">FQC — CR CALC &amp; TESTING REGISTER</div>
             <div class="input-group">
@@ -907,13 +968,12 @@ html, body.pongal-theme {
         </div>
       </div>
 
-      <!-- 2. ARMOUR COVERAGE -->
       <div class="qc-card" id="qc-card-armcov">
         <div class="qc-card-body">
-          <div class="input-group"><label>Cable Dia (mm)</label><input type="number" id="covCableDia" step="any" placeholder="" oninput="calculateArmCov()"></div>
-          <div class="input-group"><label>Wire Dia (mm)</label><input type="number" id="covWireDia" step="any" placeholder="" oninput="calculateArmCov()"></div>
-          <div class="input-group"><label>Lay Length (mm)</label><input type="number" id="covLay" step="any" placeholder="" oninput="calculateArmCov()"></div>
-          <div class="input-group"><label>No. of Wires</label><input type="number" id="covWires" step="any" placeholder="" oninput="calculateArmCov()"></div>
+          <div class="input-group"><label>Cable Dia (mm)</label><input type="number" id="covCableDia" step="any" oninput="calculateArmCov()"></div>
+          <div class="input-group"><label>Wire Dia (mm)</label><input type="number" id="covWireDia" step="any" oninput="calculateArmCov()"></div>
+          <div class="input-group"><label>Lay Length (mm)</label><input type="number" id="covLay" step="any" oninput="calculateArmCov()"></div>
+          <div class="input-group"><label>No. of Wires</label><input type="number" id="covWires" step="any" oninput="calculateArmCov()"></div>
 
           <div class="result-section">
             <div class="result-title-bar">Results</div>
@@ -926,6 +986,7 @@ html, body.pongal-theme {
     </div>
   </div>
 
+  <!-- GATE PASS MODULE -->
   <div class="view-section" id="view-gatepass">
     <div id="gatepassMaintenanceNotice"></div>
     <div id="gatepassContentWrap">
@@ -950,11 +1011,11 @@ html, body.pongal-theme {
 
           <div class="gp-field-row">
             <div class="gp-field">
-              <label for="gpDate">Date</label>
+              <label for="gpDate">Default Date <span class="gp-label-hint" id="gpDateRangeHint">(All passes)</span></label>
               <input type="date" id="gpDate">
             </div>
             <div class="gp-field">
-              <label for="gpHour">Out Time <span class="gp-label-hint">(AM / PM)</span></label>
+              <label for="gpHour">Default Out Time <span class="gp-label-hint">(AM / PM)</span></label>
               <div class="gp-time-picker">
                 <select id="gpHour" aria-label="Hour"></select>
                 <span class="gp-time-sep">:</span>
@@ -967,6 +1028,27 @@ html, body.pongal-theme {
             </div>
           </div>
 
+          <!-- Total Passes to Print (1 to 27 — e.g., 9, 18, or 27) -->
+          <div class="gp-field">
+            <label for="gpTotalPasses">Total Passes to Print <span class="gp-label-hint">(1 – 27, default 27)</span></label>
+            <div style="display:grid; grid-template-columns: 1fr auto auto auto; gap:6px; align-items:center;">
+              <input type="number" id="gpTotalPasses" min="1" max="27" value="27" inputmode="numeric">
+              <button type="button" class="gp-preset-btn" data-qty="9" style="padding:8px 11px; border-radius:9px; border:1px solid #fcd34d; background:#fffbeb; color:#9a3412; font-weight:700; font-size:0.76rem; cursor:pointer;">9</button>
+              <button type="button" class="gp-preset-btn" data-qty="18" style="padding:8px 11px; border-radius:9px; border:1px solid #fcd34d; background:#fffbeb; color:#9a3412; font-weight:700; font-size:0.76rem; cursor:pointer;">18</button>
+              <button type="button" class="gp-preset-btn" data-qty="27" style="padding:8px 11px; border-radius:9px; border:1px solid #fcd34d; background:#fffbeb; color:#9a3412; font-weight:700; font-size:0.76rem; cursor:pointer;">27</button>
+            </div>
+          </div>
+
+          <!-- Optional Multi-Date & Multi-Time Distribution -->
+          <div class="gp-field" style="margin-top: 4px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 251, 235, 0.75); border: 1px solid #fde68a;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <span style="font-size:0.8rem; font-weight:700; color:#9a3412;">📅 Extra Dates &amp; Times (Optional)</span>
+              <button type="button" id="gpAddDateRowBtn" style="background:#ea580c; color:#fff; border:none; border-radius:8px; padding:4px 10px; font-size:0.74rem; font-weight:700; cursor:pointer;">+ Add Slot</button>
+            </div>
+            <div id="gpExtraDatesList" style="display:none; flex-direction:column; gap:8px; margin-top:10px;"></div>
+            <div id="gpAllocationSummary" style="display:none; margin-top:8px; font-size:0.73rem; font-weight:600; color:#7c2d12;"></div>
+          </div>
+
           <div class="gp-preview">
             <div class="gp-preview-label">👁️ Preview</div>
             <div class="gp-preview-content">
@@ -976,16 +1058,16 @@ html, body.pongal-theme {
             </div>
           </div>
 
-          <button class="gp-generate-btn" onclick="triggerPrint(event, 'gatepass')">
+          <button class="gp-generate-btn" id="gpGenerateBtn" onclick="triggerPrint(event, 'gatepass')">
             <span>🖨️</span>
-            <span>Generate &amp; Save PDF (27 Passes)</span>
+            <span id="gpGenerateBtnText">Generate &amp; Save PDF (27 Passes)</span>
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- UNIQUE PROFILE HUB VIEW -->
+  <!-- PROFILE HUB VIEW -->
   <div class="view-section" id="view-profile">
     <div class="profile-hero">
       <div class="profile-badge-avatar" id="profileHubAvatar">TC</div>
@@ -996,29 +1078,16 @@ html, body.pongal-theme {
       </div>
     </div>
 
-    <!-- User Profile Contact & Account Management -->
     <div class="maint-card" id="userContactCard">
       <div class="maint-header">
         <h3>👤 My Profile &amp; Contact</h3>
         <span class="maint-lock-pill" id="profileUsernameBadge">@user</span>
       </div>
       <div class="profile-info-grid">
-        <div class="profile-info-box">
-          <div class="lbl">Full Name</div>
-          <div class="val" id="profInfoName">—</div>
-        </div>
-        <div class="profile-info-box">
-          <div class="lbl">Department</div>
-          <div class="val" id="profInfoDept">—</div>
-        </div>
-        <div class="profile-info-box">
-          <div class="lbl">Plant</div>
-          <div class="val" id="profInfoPlant">—</div>
-        </div>
-        <div class="profile-info-box">
-          <div class="lbl">Role</div>
-          <div class="val" id="profInfoRole">—</div>
-        </div>
+        <div class="profile-info-box"><div class="lbl">Full Name</div><div class="val" id="profInfoName">—</div></div>
+        <div class="profile-info-box"><div class="lbl">Department</div><div class="val" id="profInfoDept">—</div></div>
+        <div class="profile-info-box"><div class="lbl">Plant</div><div class="val" id="profInfoPlant">—</div></div>
+        <div class="profile-info-box"><div class="lbl">Role</div><div class="val" id="profInfoRole">—</div></div>
       </div>
       <div class="report-form-group" style="margin-bottom:10px;">
         <label for="profPhone">Phone Number</label>
@@ -1033,59 +1102,32 @@ html, body.pongal-theme {
 
     <div class="profile-actions-grid">
       <button class="profile-tile" onclick="openQrModal(event)">
-        <div class="profile-tile-icon qr">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-        </div>
-        <div class="profile-tile-text">
-          <strong>Scan to Open App</strong>
-          <span>Mobile QR link</span>
-        </div>
+        <div class="profile-tile-icon qr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+        <div class="profile-tile-text"><strong>Scan to Open App</strong><span>Mobile QR link</span></div>
       </button>
-
       <button class="profile-tile" onclick="openFeedbackModal(event)">
         <div class="profile-tile-icon feedback">💬</div>
-        <div class="profile-tile-text">
-          <strong>Report or Suggest</strong>
-          <span>Issue or improvement</span>
-        </div>
+        <div class="profile-tile-text"><strong>Report or Suggest</strong><span>Issue or improvement</span></div>
       </button>
-
       <button class="profile-tile" id="hardRefreshTile" onclick="forceHardRefresh()">
-        <div class="profile-tile-icon refresh">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-        </div>
-        <div class="profile-tile-text">
-          <strong>Reload Latest</strong>
-          <span>Fetch fresh data &amp; UI</span>
-        </div>
+        <div class="profile-tile-icon refresh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+        <div class="profile-tile-text"><strong>Reload Latest</strong><span>Fetch fresh data &amp; UI</span></div>
       </button>
-
       <button class="profile-tile" id="profileBannerTile" style="display: none;" onclick="openBannerModal(event)">
         <div class="profile-tile-icon banner">📢</div>
-        <div class="profile-tile-text">
-          <strong>Manage Banners</strong>
-          <span>Home promos</span>
-        </div>
+        <div class="profile-tile-text"><strong>Manage Banners</strong><span>Home promos</span></div>
       </button>
-
       <button class="profile-tile" onclick="handleLogout()">
-        <div class="profile-tile-icon logout">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-        </div>
-        <div class="profile-tile-text">
-          <strong style="color: var(--danger-text);">Sign Out</strong>
-          <span>End session</span>
-        </div>
+        <div class="profile-tile-icon logout"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
+        <div class="profile-tile-text"><strong style="color: var(--danger-text);">Sign Out</strong><span>End session</span></div>
       </button>
     </div>
 
-    <!-- Admin User Management (Create / Edit / Delete + Module Access) -->
     <div class="maint-card" id="adminUserMgmtCard" style="display: none;">
       <div class="maint-header">
         <h3>👥 Manage Users &amp; Module Access</h3>
         <span class="maint-lock-pill" id="adminUserCountBadge">0 Users</span>
       </div>
-
       <div class="admin-user-form">
         <div class="admin-user-form-title">
           <span id="adminUserFormModeTitle">+ Create User</span>
@@ -1093,34 +1135,16 @@ html, body.pongal-theme {
         </div>
         <input type="hidden" id="adminEditOriginalUser" value="">
         <div class="auth-grid-2">
-          <div class="report-form-group" style="margin-bottom:8px;">
-            <label>Name</label>
-            <input type="text" id="admUserName" placeholder="Full Name">
-          </div>
-          <div class="report-form-group" style="margin-bottom:8px;">
-            <label>Username</label>
-            <input type="text" id="admUserUsername" placeholder="username">
-          </div>
+          <div class="report-form-group" style="margin-bottom:8px;"><label>Name</label><input type="text" id="admUserName" placeholder="Full Name"></div>
+          <div class="report-form-group" style="margin-bottom:8px;"><label>Username</label><input type="text" id="admUserUsername" placeholder="username"></div>
         </div>
         <div class="auth-grid-2">
-          <div class="report-form-group" style="margin-bottom:8px;">
-            <label>Department</label>
-            <input type="text" id="admUserDept" placeholder="Department">
-          </div>
-          <div class="report-form-group" style="margin-bottom:8px;">
-            <label>Plant</label>
-            <input type="text" id="admUserPlant" placeholder="Plant">
-          </div>
+          <div class="report-form-group" style="margin-bottom:8px;"><label>Department</label><input type="text" id="admUserDept" placeholder="Department"></div>
+          <div class="report-form-group" style="margin-bottom:8px;"><label>Plant</label><input type="text" id="admUserPlant" placeholder="Plant"></div>
         </div>
         <div class="auth-grid-2">
-          <div class="report-form-group" style="margin-bottom:8px;">
-            <label>Phone Number</label>
-            <input type="tel" id="admUserPhone" placeholder="Phone">
-          </div>
-          <div class="report-form-group" style="margin-bottom:8px;">
-            <label>Email ID</label>
-            <input type="email" id="admUserEmail" placeholder="email@example.com">
-          </div>
+          <div class="report-form-group" style="margin-bottom:8px;"><label>Phone Number</label><input type="tel" id="admUserPhone" placeholder="Phone"></div>
+          <div class="report-form-group" style="margin-bottom:8px;"><label>Email ID</label><input type="email" id="admUserEmail" placeholder="email@example.com"></div>
         </div>
         <div class="auth-grid-2">
           <div class="report-form-group" style="margin-bottom:10px;">
@@ -1141,7 +1165,6 @@ html, body.pongal-theme {
             <input type="text" id="admUserPass" placeholder="Password (blank for no-pass operator)">
           </div>
         </div>
-
         <div class="report-form-group" style="margin-bottom:10px;">
           <label>Allowed Modules</label>
           <div class="module-access-picker" id="admModuleAccessPicker">
@@ -1153,14 +1176,11 @@ html, body.pongal-theme {
             <label class="module-access-chip"><input type="checkbox" class="adm-mod-cb" value="gatepass" checked> Gate Pass</label>
           </div>
         </div>
-
         <button type="button" class="btn-send" style="width:100%;" id="adminSaveUserBtn" onclick="saveAdminUser()">+ Create User</button>
       </div>
-
       <div id="adminUserList"></div>
     </div>
 
-    <!-- Maintenance Mode Manager -->
     <div class="maint-card" id="maintenanceSection">
       <div class="maint-header">
         <h3>🛠️ Maintenance Mode</h3>
@@ -1174,22 +1194,15 @@ html, body.pongal-theme {
       <button class="maint-save-btn" id="maintSaveBtn" style="display: none;" onclick="saveMaintenanceSettings()">Save Maintenance Settings</button>
     </div>
   </div>
+
   <div class="app-footer no-print">
     Made with <span class="heart">♥️</span> by <span class="author">Manikanta Bodepu</span>
   </div>
 
   <div class="print-footer">
     <div class="p-signatures">
-      <div class="p-sig-block">
-        <div class="p-sig-name" id="pPrepBy">—</div>
-        <div class="p-sig-line"></div>
-        <div class="p-sig-label">Prepared By</div>
-      </div>
-      <div class="p-sig-block">
-        <div class="p-sig-name" id="pVerBy">—</div>
-        <div class="p-sig-line"></div>
-        <div class="p-sig-label">Verified By</div>
-      </div>
+      <div class="p-sig-block"><div class="p-sig-name" id="pPrepBy">—</div><div class="p-sig-line"></div><div class="p-sig-label">Prepared By</div></div>
+      <div class="p-sig-block"><div class="p-sig-name" id="pVerBy">—</div><div class="p-sig-line"></div><div class="p-sig-label">Verified By</div></div>
     </div>
     <div style="margin-top: 15px;">This is a system-generated report. Thermocables Ltd.</div>
   </div>
@@ -1198,54 +1211,27 @@ html, body.pongal-theme {
 </div>
 
 <div class="bottom-nav" id="bottomNav">
-  <div class="nav-item" id="nav-home" onclick="switchMainView('home')">
-    <svg viewBox="0 0 24 24"><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z" /></svg>
-    <span>Home</span>
-  </div>
-  <div class="nav-item" id="nav-job" onclick="switchMainView('jobcards')">
-    <svg viewBox="0 0 24 24"><path d="M19,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3M19,19H5V5H19V19M17,17H7V15H17V17M17,13H7V11H17V13M17,9H7V7H17V9Z" /></svg>
-    <span>Job Cards</span>
-  </div>
-  <div class="nav-item" id="nav-bom" onclick="switchMainView('bom')">
-    <svg viewBox="0 0 24 24"><path d="M19,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3M19,19H5V5H19V19M17,17H7V15H17V17M17,13H7V11H17V13M17,9H7V7H17V9Z" /></svg>
-    <span>BOM</span>
-  </div>
-  <div class="nav-item" id="nav-drumreq" onclick="switchMainView('drumreq')">
-    <svg viewBox="0 0 24 24"><path d="M12,2C7.58,2 4,3.79 4,6V18C4,20.21 7.58,22 12,22C16.42,22 20,20.21 20,18V6C20,3.79 16.42,2 12,2M12,4C15.87,4 18,5.5 18,6C18,6.5 15.87,8 12,8C8.13,8 6,6.5 6,6C6,5.5 8.13,4 12,4M6,9.12C7.64,9.68 9.75,10 12,10C14.25,10 16.36,9.68 18,9.12V13.12C16.36,13.68 14.25,14 12,14C9.75,14 7.64,13.68 6,13.12V9.12M12,20C8.13,20 6,18.5 6,18V15.12C7.64,15.68 9.75,16 12,16C14.25,16 16.36,15.68 18,15.12V18C18,18.5 15.87,20 12,20Z" /></svg>
-    <span>Drum Req</span>
-  </div>
-  <div class="nav-item" id="nav-qc" onclick="switchMainView('qccalc')">
-    <svg viewBox="0 0 24 24"><path d="M16,4H8C6.89,4 6,4.89 6,6V18A2,2 0 0,0 8,20H16A2,2 0 0,0 18,18V6C18,4.89 17.11,4 16,4M16,18H8V6H16V18M13,8H11V12H13V8M13,14H11V16H13V14Z" /></svg>
-    <span>QC Calc</span>
-  </div>
-  <div class="nav-item" id="nav-gatepass" onclick="switchMainView('gatepass')" style="display: none;">
-    <svg viewBox="0 0 24 24"><path d="M4,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4M4,6V18H20V6H4M6,8H12V12H6V8M14,8H18V10H14V8M14,12H18V14H14V12M6,14H18V16H6V14Z" /></svg>
-    <span>Gate Pass</span>
-  </div>
-  <div class="nav-item" id="nav-profile" onclick="switchMainView('profile')">
-    <svg viewBox="0 0 24 24"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z" /></svg>
-    <span>Profile</span>
-  </div>
+  <div class="nav-item" id="nav-home" onclick="switchMainView('home')"><svg viewBox="0 0 24 24"><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z" /></svg><span>Home</span></div>
+  <div class="nav-item" id="nav-job" onclick="switchMainView('jobcards')"><svg viewBox="0 0 24 24"><path d="M19,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3M19,19H5V5H19V19M17,17H7V15H17V17M17,13H7V11H17V13M17,9H7V7H17V9Z" /></svg><span>Job Cards</span></div>
+  <div class="nav-item" id="nav-bom" onclick="switchMainView('bom')"><svg viewBox="0 0 24 24"><path d="M19,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3M19,19H5V5H19V19M17,17H7V15H17V17M17,13H7V11H17V13M17,9H7V7H17V9Z" /></svg><span>BOM</span></div>
+  <div class="nav-item" id="nav-drumreq" onclick="switchMainView('drumreq')"><svg viewBox="0 0 24 24"><path d="M12,2C7.58,2 4,3.79 4,6V18C4,20.21 7.58,22 12,22C16.42,22 20,20.21 20,18V6C20,3.79 16.42,2 12,2M12,4C15.87,4 18,5.5 18,6C18,6.5 15.87,8 12,8C8.13,8 6,6.5 6,6C6,5.5 8.13,4 12,4M6,9.12C7.64,9.68 9.75,10 12,10C14.25,10 16.36,9.68 18,9.12V13.12C16.36,13.68 14.25,14 12,14C9.75,14 7.64,13.68 6,13.12V9.12M12,20C8.13,20 6,18.5 6,18V15.12C7.64,15.68 9.75,16 12,16C14.25,16 16.36,15.68 18,15.12V18C18,18.5 15.87,20 12,20Z" /></svg><span>Drum Req</span></div>
+  <div class="nav-item" id="nav-qc" onclick="switchMainView('qccalc')"><svg viewBox="0 0 24 24"><path d="M16,4H8C6.89,4 6,4.89 6,6V18A2,2 0 0,0 8,20H16A2,2 0 0,0 18,18V6C18,4.89 17.11,4 16,4M16,18H8V6H16V18M13,8H11V12H13V8M13,14H11V16H13V14Z" /></svg><span>QC Calc</span></div>
+  <div class="nav-item" id="nav-gatepass" onclick="switchMainView('gatepass')" style="display: none;"><svg viewBox="0 0 24 24"><path d="M4,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4M4,6V18H20V6H4M6,8H12V12H6V8M14,8H18V10H14V8M14,12H18V14H14V12M6,14H18V16H6V14Z" /></svg><span>Gate Pass</span></div>
+  <div class="nav-item" id="nav-profile" onclick="switchMainView('profile')"><svg viewBox="0 0 24 24"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z" /></svg><span>Profile</span></div>
 </div>
 
 <div class="modal-overlay" id="knowledgeModal" onclick="closeKnowledge(event)">
   <div class="modal-content" onclick="event.stopPropagation()">
     <button class="modal-close" onclick="closeKnowledge(event)">✕</button>
-    <div class="modal-header">
-      <div class="k-icon" id="modalIcon" style="font-size: 1.5rem; width: 48px; height: 48px;">??</div>
-      <h3 id="modalTitle">Title</h3>
-    </div>
+    <div class="modal-header"><div class="k-icon" id="modalIcon" style="font-size: 1.5rem; width: 48px; height: 48px;">??</div><h3 id="modalTitle">Title</h3></div>
     <div class="modal-body" id="modalBody"></div>
   </div>
 </div>
 
-<!-- QR MODAL -->
 <div class="modal-overlay" id="qrModal" onclick="closeQrModal(event)">
   <div class="modal-content" onclick="event.stopPropagation()" style="text-align: center;">
     <button class="modal-close" onclick="closeQrModal(event)">✕</button>
-    <div class="modal-header" style="justify-content: center; margin-bottom: 10px; padding-right: 0;">
-      <h3>Scan to Open Thermocables</h3>
-    </div>
+    <div class="modal-header" style="justify-content: center; margin-bottom: 10px; padding-right: 0;"><h3>Scan to Open Thermocables</h3></div>
     <div class="modal-body" style="display: flex; flex-direction: column; align-items: center; gap: 16px;">
       <p style="font-size: 0.9rem; color: var(--text-muted);">Point your phone camera here to open the app on your mobile device.</p>
       <img id="qrCodeImage" src="" alt="QR Code" style="width: 220px; height: 220px; border-radius: 14px; border: 1px solid var(--border-light); padding: 10px; box-shadow: var(--shadow-xs);">
@@ -1254,65 +1240,37 @@ html, body.pongal-theme {
   </div>
 </div>
 
-<!-- BANNER MANAGEMENT MODAL -->
 <div class="modal-overlay" id="bannerModal" onclick="closeBannerModal(event)">
   <div class="modal-content" onclick="event.stopPropagation()">
     <button class="modal-close" onclick="closeBannerModal(event)">✕</button>
-    <div class="modal-header">
-      <h3>📢 Manage Banners</h3>
-    </div>
+    <div class="modal-header"><h3>📢 Manage Banners</h3></div>
     <div class="modal-body">
-      <div class="report-form-group">
-        <label>Banner Title <span>(Optional)</span></label>
-        <input type="text" id="setBannerText" placeholder="e.g. Safety First — Zero Incidents">
-      </div>
-      <div class="report-form-group">
-        <label>Banner Image <span>(Optional if title provided)</span></label>
-        <div class="file-upload-box">
-          <input type="file" id="setBannerFile" accept="image/*">
-        </div>
-      </div>
-      <div class="report-form-group">
-        <label>Redirect Link <span>(Optional)</span></label>
-        <input type="text" id="setBannerLink" placeholder="https://example.com">
-      </div>
+      <div class="report-form-group"><label>Banner Title <span>(Optional)</span></label><input type="text" id="setBannerText" placeholder="e.g. Safety First — Zero Incidents"></div>
+      <div class="report-form-group"><label>Banner Image <span>(Optional if title provided)</span></label><div class="file-upload-box"><input type="file" id="setBannerFile" accept="image/*"></div></div>
+      <div class="report-form-group"><label>Redirect Link <span>(Optional)</span></label><input type="text" id="setBannerLink" placeholder="https://example.com"></div>
       <button class="btn-send" style="width: 100%; margin-top: 4px;" onclick="addBanner()">+ Publish Banner</button>
       <div id="adminBannerList" style="margin-top: 18px; display: flex; flex-direction: column; gap: 8px;"></div>
     </div>
   </div>
 </div>
 
-<!-- REPORT ISSUE / SUGGEST IMPROVEMENT MODAL -->
 <div class="modal-overlay" id="feedbackModal" onclick="closeFeedbackModal(event)">
   <div class="modal-content" onclick="event.stopPropagation()">
     <button class="modal-close" onclick="closeFeedbackModal(event)">✕</button>
-    <div class="modal-header">
-      <h3>💬 Report Issue or Suggest Improvement</h3>
-    </div>
+    <div class="modal-header"><h3>💬 Report Issue or Suggest Improvement</h3></div>
     <div class="modal-body">
       <div class="report-form-group">
         <label>Type</label>
-        <select id="fbType">
-          <option value="Issue">Report an Issue</option>
-          <option value="Improvement">Suggest Improvement</option>
-        </select>
+        <select id="fbType"><option value="Issue">Report an Issue</option><option value="Improvement">Suggest Improvement</option></select>
       </div>
       <div class="report-form-group">
         <label>Module</label>
         <select id="fbModule">
-          <option value="General">General</option>
-          <option value="Home">Home</option>
-          <option value="Job Cards">Job Cards</option>
-          <option value="BOM">BOM</option>
-          <option value="Drum Req">Drum Req</option>
-          <option value="QC Calc">QC Calc</option>
-          <option value="Gate Pass">Gate Pass</option>
+          <option value="General">General</option><option value="Home">Home</option><option value="Job Cards">Job Cards</option>
+          <option value="BOM">BOM</option><option value="Drum Req">Drum Req</option><option value="QC Calc">QC Calc</option><option value="Gate Pass">Gate Pass</option>
         </select>
       </div>
-      <div class="report-form-group">
-        <label>Details</label>
-        <textarea id="fbMessage" placeholder="Describe the issue or suggestion clearly..."></textarea>
-      </div>
+      <div class="report-form-group"><label>Details</label><textarea id="fbMessage" placeholder="Describe the issue or suggestion clearly..."></textarea></div>
       <button class="btn-send" style="width: 100%; margin-top: 4px;" onclick="submitFeedback()">Submit Feedback</button>
       <div id="feedbackHistoryList" style="margin-top: 18px; display: flex; flex-direction: column; gap: 8px;"></div>
     </div>
@@ -1348,7 +1306,7 @@ html, body.pongal-theme {
 })();
 </script>
 
-<!-- Firebase App & Realtime Database (Compat SDK for single-file HTML) -->
+<!-- Firebase App & Realtime Database -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
@@ -1367,16 +1325,325 @@ html, body.pongal-theme {
   window.fbDB = firebase.database();
 </script>
 
-<!-- Core App Shell & Module Registry -->
+<!-- Core App Shell & Independent Modules -->
 <script src="core/core.js"></script>
-
-<!-- Independent Self-Contained Modules (Each isolated in its own file & sandbox) -->
 <script src="modules/home.js"></script>
 <script src="modules/jobcards.js"></script>
 <script src="modules/bom.js"></script>
 <script src="modules/drumreq.js"></script>
 <script src="modules/qccalc.js"></script>
 <script src="modules/gatepass.js"></script>
+
+<!-- Gate Pass Custom Count (1-27), Multi-Date & Multi-Time Hook -->
+<script>
+(function initGatePassCustomCountAndMultiDate() {
+  const totalPassesInput = document.getElementById('gpTotalPasses');
+  const presetBtns = document.querySelectorAll('.gp-preset-btn');
+  const addBtn = document.getElementById('gpAddDateRowBtn');
+  const listEl = document.getElementById('gpExtraDatesList');
+  const summaryEl = document.getElementById('gpAllocationSummary');
+  const primaryDateInput = document.getElementById('gpDate');
+  const gpHour = document.getElementById('gpHour');
+  const gpMinute = document.getElementById('gpMinute');
+  const gpAmPm = document.getElementById('gpAmPm');
+  const dateRangeHint = document.getElementById('gpDateRangeHint');
+  const previewDateEl = document.getElementById('gpPreviewDate');
+  const previewTimeEl = document.getElementById('gpPreviewTime');
+  const previewCountEl = document.getElementById('gpPreviewCount');
+  const genBtnTextEl = document.getElementById('gpGenerateBtnText');
+  const printArea = document.getElementById('gatePassPrintArea');
+
+  if (!totalPassesInput || !addBtn || !listEl || !primaryDateInput) return;
+
+  function getTargetTotal() {
+    const val = parseInt(totalPassesInput.value, 10);
+    if (isNaN(val)) return 27;
+    return Math.min(27, Math.max(1, val));
+  }
+
+  function getDefaultTimeString() {
+    const h = (gpHour && gpHour.value) || '09';
+    const m = (gpMinute && gpMinute.value) || '00';
+    const ap = (gpAmPm && gpAmPm.value) || 'AM';
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ap}`;
+  }
+
+  function formatTimeFrom24h(hhmm) {
+    if (!hhmm || !hhmm.includes(':')) return '';
+    const [rawH, rawM] = hhmm.split(':');
+    let h = parseInt(rawH, 10);
+    const m = String(parseInt(rawM, 10) || 0).padStart(2, '0');
+    if (isNaN(h)) return '';
+    const ap = h >= 12 ? 'PM' : 'AM';
+    h = h % 12;
+    if (h === 0) h = 12;
+    return `${String(h).padStart(2, '0')}:${m} ${ap}`;
+  }
+
+  function formatIsoLikeSample(isoDate, sampleText) {
+    if (!isoDate || !isoDate.includes('-')) return isoDate || '';
+    const [yyyy, mm, dd] = isoDate.split('-');
+    if (sampleText && /\d{2}-\d{2}-\d{4}/.test(sampleText)) return `${dd}-${mm}-${yyyy}`;
+    if (sampleText && /\d{4}-\d{2}-\d{2}/.test(sampleText)) return `${yyyy}-${mm}-${dd}`;
+    return `${dd}/${mm}/${yyyy}`;
+  }
+
+  function getExtraRows() {
+    return Array.from(listEl.querySelectorAll('.gp-extra-row')).map((row) => ({
+      date: row.querySelector('.gp-extra-date').value,
+      time24: row.querySelector('.gp-extra-time').value,
+      count: Math.max(0, parseInt(row.querySelector('.gp-extra-count').value, 10) || 0)
+    }));
+  }
+
+  function buildPassPlan(totalPasses) {
+    const primaryIso = primaryDateInput.value;
+    const primaryTime = getDefaultTimeString();
+    const extras = getExtraRows().filter((r) => r.count > 0 && (r.date || r.time24));
+    if (!extras.length) return null;
+
+    const totalExtra = extras.reduce((sum, r) => sum + r.count, 0);
+    const primaryCount = Math.max(0, totalPasses - totalExtra);
+    const plan = [];
+
+    for (let i = 0; i < primaryCount && plan.length < totalPasses; i++) {
+      plan.push({ date: primaryIso, time: primaryTime });
+    }
+    for (const item of extras) {
+      const slotDate = item.date || primaryIso;
+      const slotTime = formatTimeFrom24h(item.time24) || primaryTime;
+      for (let i = 0; i < item.count && plan.length < totalPasses; i++) {
+        plan.push({ date: slotDate, time: slotTime });
+      }
+    }
+    while (plan.length < totalPasses) {
+      plan.push({ date: primaryIso, time: primaryTime });
+    }
+    return plan;
+  }
+
+  function syncGatePassUi() {
+    const targetTotal = getTargetTotal();
+    const rows = getExtraRows();
+    const hasRows = rows.length > 0;
+    listEl.style.display = hasRows ? 'flex' : 'none';
+    summaryEl.style.display = hasRows ? 'block' : 'none';
+
+    const rowCount = Math.ceil(targetTotal / 3);
+    if (previewCountEl) previewCountEl.textContent = `${targetTotal} (3×${rowCount})`;
+    if (genBtnTextEl) genBtnTextEl.textContent = `Generate & Save PDF (${targetTotal} ${targetTotal === 1 ? 'Pass' : 'Passes'})`;
+
+    const validExtras = rows.filter((r) => r.count > 0 && (r.date || r.time24));
+    const extraSum = validExtras.reduce((s, r) => s + r.count, 0);
+    const remainingDefault = Math.max(0, targetTotal - extraSum);
+
+    if (dateRangeHint) {
+      dateRangeHint.textContent = validExtras.length ? `(${remainingDefault} passes)` : `(All ${targetTotal} passes)`;
+    }
+
+    if (hasRows) {
+      if (extraSum > targetTotal) {
+        summaryEl.style.color = '#dc2626';
+        summaryEl.textContent = `⚠️ Extra passes (${extraSum}) exceed ${targetTotal} — only first ${targetTotal} passes will print.`;
+      } else {
+        summaryEl.style.color = '#7c2d12';
+        summaryEl.textContent = `Allocation: ${remainingDefault} default + ${extraSum} extra = ${targetTotal} passes`;
+      }
+    }
+
+    const defaultTime = getDefaultTimeString();
+    if (previewDateEl) {
+      const sample = previewDateEl.textContent;
+      if (!validExtras.length) {
+        if (primaryDateInput.value) previewDateEl.textContent = formatIsoLikeSample(primaryDateInput.value, sample);
+      } else {
+        const parts = [];
+        if (remainingDefault > 0 && primaryDateInput.value) {
+          parts.push(`${formatIsoLikeSample(primaryDateInput.value, sample)} (×${remainingDefault})`);
+        }
+        validExtras.forEach((r) => {
+          const dLabel = r.date ? formatIsoLikeSample(r.date, sample) : 'Default Date';
+          parts.push(`${dLabel} (×${r.count})`);
+        });
+        previewDateEl.textContent = parts.join(', ');
+      }
+    }
+
+    if (previewTimeEl) {
+      if (!validExtras.length) {
+        previewTimeEl.textContent = defaultTime;
+      } else {
+        const times = [defaultTime];
+        validExtras.forEach((r) => {
+          const t = formatTimeFrom24h(r.time24);
+          if (t && !times.includes(t)) times.push(t);
+        });
+        previewTimeEl.textContent = times.join(' / ');
+      }
+    }
+  }
+
+  function addExtraDateRow(defaultDate = '', defaultTime24 = '14:00', defaultCount = 3) {
+    const row = document.createElement('div');
+    row.className = 'gp-extra-row';
+    row.style.cssText = 'display:grid; grid-template-columns: 1fr 1fr 68px 30px; gap:6px; align-items:center;';
+
+    const dateInp = document.createElement('input');
+    dateInp.type = 'date';
+    dateInp.className = 'gp-extra-date';
+    dateInp.value = defaultDate;
+    dateInp.style.cssText = 'width:100%; min-width:0;';
+
+    const timeInp = document.createElement('input');
+    timeInp.type = 'time';
+    timeInp.className = 'gp-extra-time';
+    timeInp.value = defaultTime24;
+    timeInp.title = 'Out Time for this slot';
+    timeInp.style.cssText = 'width:100%; min-width:0;';
+
+    const countInp = document.createElement('input');
+    countInp.type = 'number';
+    countInp.className = 'gp-extra-count';
+    countInp.min = '1';
+    countInp.max = '27';
+    countInp.value = String(defaultCount);
+    countInp.placeholder = 'Qty';
+    countInp.inputMode = 'numeric';
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.textContent = '✕';
+    delBtn.style.cssText = 'height:36px; border:1px solid #fecaca; background:#fee2e2; color:#b91c1c; border-radius:8px; font-weight:700; cursor:pointer;';
+
+    dateInp.addEventListener('change', syncGatePassUi);
+    timeInp.addEventListener('change', syncGatePassUi);
+    countInp.addEventListener('input', syncGatePassUi);
+    delBtn.addEventListener('click', () => { row.remove(); syncGatePassUi(); });
+
+    row.append(dateInp, timeInp, countInp, delBtn);
+    listEl.appendChild(row);
+    syncGatePassUi();
+  }
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      totalPassesInput.value = btn.dataset.qty || '27';
+      syncGatePassUi();
+    });
+  });
+
+  totalPassesInput.addEventListener('input', syncGatePassUi);
+  totalPassesInput.addEventListener('change', () => {
+    totalPassesInput.value = String(getTargetTotal());
+    syncGatePassUi();
+  });
+
+  addBtn.addEventListener('click', () => {
+    const targetTotal = getTargetTotal();
+    const existing = getExtraRows();
+    const lastRow = existing[existing.length - 1];
+    const lastIso = (lastRow && lastRow.date) || primaryDateInput.value;
+    let nextIso = '';
+    if (lastIso) {
+      const d = new Date(lastIso + 'T00:00:00');
+      if (!isNaN(d.getTime())) {
+        d.setDate(d.getDate() + 1);
+        nextIso = d.toISOString().slice(0, 10);
+      }
+    }
+    const used = existing.reduce((s, r) => s + r.count, 0);
+    const suggestedQty = Math.max(1, Math.min(3, targetTotal - used));
+    addExtraDateRow(nextIso, (lastRow && lastRow.time24) || '14:00', suggestedQty);
+  });
+
+  [primaryDateInput, gpHour, gpMinute, gpAmPm].forEach((el) => {
+    if (el) el.addEventListener('change', () => setTimeout(syncGatePassUi, 0));
+  });
+
+  function replaceTextInElement(rootEl, needle, replacement) {
+    if (!needle || !replacement || needle === replacement) return;
+    const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue && node.nodeValue.includes(needle)) {
+        node.nodeValue = node.nodeValue.split(needle).join(replacement);
+      }
+    }
+  }
+
+  let isApplying = false;
+  function applyCountDateAndTimeToPrintArea() {
+    if (isApplying || !printArea || !printArea.children.length) return;
+    isApplying = true;
+    try {
+      const targetTotal = getTargetTotal();
+      while (printArea.children.length > targetTotal) {
+        printArea.removeChild(printArea.lastElementChild);
+      }
+
+      const passes = Array.from(printArea.children);
+      const plan = buildPassPlan(passes.length);
+      if (!plan) return;
+
+      const firstPassText = passes[0].textContent || '';
+      const formattedPrimaryDate = formatIsoLikeSample(primaryDateInput.value, firstPassText);
+      const formattedPrimaryTime = getDefaultTimeString();
+
+      passes.forEach((passEl, idx) => {
+        const slot = plan[idx];
+        if (!slot) return;
+        const formattedTargetDate = formatIsoLikeSample(slot.date, firstPassText);
+        if (formattedPrimaryDate && formattedTargetDate) {
+          replaceTextInElement(passEl, formattedPrimaryDate, formattedTargetDate);
+        }
+        if (formattedPrimaryTime && slot.time) {
+          replaceTextInElement(passEl, formattedPrimaryTime, slot.time);
+        }
+      });
+    } finally {
+      isApplying = false;
+    }
+  }
+
+  if (printArea) {
+    const observer = new MutationObserver(() => applyCountDateAndTimeToPrintArea());
+    observer.observe(printArea, { childList: true });
+  }
+  window.addEventListener('beforeprint', applyCountDateAndTimeToPrintArea);
+  setTimeout(syncGatePassUi, 0);
+})();
+</script>
+
+<!-- Clean Gate Pass Print Mode Hook -->
+<script>
+(function initCleanGatePassPrint() {
+  const origTriggerPrint = window.triggerPrint;
+  if (typeof origTriggerPrint === 'function' && !origTriggerPrint._gpCleanWrapped) {
+    const wrapped = function(event, mode) {
+      if (mode === 'gatepass') {
+        document.body.classList.add('printing-gatepass');
+      } else {
+        document.body.classList.remove('printing-gatepass');
+      }
+      return origTriggerPrint.apply(this, arguments);
+    };
+    wrapped._gpCleanWrapped = true;
+    window.triggerPrint = wrapped;
+  }
+
+  window.addEventListener('beforeprint', () => {
+    const gpView = document.getElementById('view-gatepass');
+    const printArea = document.getElementById('gatePassPrintArea');
+    const isGpActive = (gpView && gpView.classList.contains('active')) ||
+      (printArea && printArea.children.length > 0 && getComputedStyle(printArea).display !== 'none');
+    if (isGpActive) document.body.classList.add('printing-gatepass');
+  });
+
+  window.addEventListener('afterprint', () => {
+    document.body.classList.remove('printing-gatepass');
+  });
+})();
+</script>
 
 <!-- Universal PWA Installer & In-App Browser Helper -->
 <div id="pwaInstallBar" class="no-print" style="display:none;position:fixed;left:12px;right:12px;bottom:74px;z-index:9998;background:linear-gradient(135deg,#7c2d12,#ea580c);color:#fff;padding:10px 14px;border-radius:14px;box-shadow:0 10px 25px rgba(0,0,0,0.22);align-items:center;justify-content:space-between;gap:10px;font-family:inherit;">
